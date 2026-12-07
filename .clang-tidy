@@ -1,7 +1,26 @@
 ---
-Checks: '-*,clang-analyzer-*,clang-diagnostic-*,modernize-*,performance-*,readability-*'
+# Checks that find real bugs, not style preferences. The style-only checks
+# below are turned off on purpose: the code follows the notation of FIPS-197
+# (one-letter names like r and c, AES constants written as numbers), which is
+# easier to compare with the standard than "cleaner" alternatives.
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  misc-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cert-err33-c,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -misc-include-cleaner,
+  -readability-braces-around-statements,
+  -readability-function-cognitive-complexity,
+  -readability-identifier-length,
+  -readability-magic-numbers
 WarningsAsErrors: '*'
-HeaderFilterRegex: '.*'
-AnalyzeTemporaryDtors: false
+HeaderFilterRegex: '.*/(include|src)/.*'
 FormatStyle: none
 ...

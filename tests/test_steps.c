@@ -173,6 +173,8 @@ static void test_invalid_arguments(void)
     const uint8_t key[16]   = {0};
     CHECK(aes_encrypt(NULL, block, key, AES_KEY_SIZE_128) == AES_ERROR_INVALID_ARGUMENT);
     CHECK(aes_decrypt(block, block, NULL, AES_KEY_SIZE_128) == AES_ERROR_INVALID_ARGUMENT);
+    // Deliberately pass an invalid key size to check that it is rejected.
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
     CHECK(aes_encrypt(block, block, key, (aes_key_size_t)20) == AES_ERROR_UNSUPPORTED_KEY_SIZE);
 }
 

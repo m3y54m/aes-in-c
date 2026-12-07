@@ -17,7 +17,6 @@
 
 #include "aes.h"
 #include "aes_internal.h"
-#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -25,6 +24,18 @@
 
 static const char* const DEFAULT_KEY       = "2b7e151628aed2a6abf7158809cf4f3c";
 static const char* const DEFAULT_PLAINTEXT = "3243f6a8885a308d313198a2e0370734";
+
+/** @brief Returns the value (0-15) of one hex digit, or -1 if it is not a hex digit. */
+static int hex_digit_value(char ch)
+{
+    if (ch >= '0' && ch <= '9')
+        return ch - '0';
+    if (ch >= 'a' && ch <= 'f')
+        return ch - 'a' + 10;
+    if (ch >= 'A' && ch <= 'F')
+        return ch - 'A' + 10;
+    return -1;
+}
 
 /** @brief Parses a hex string into bytes. Returns the number of bytes, or 0 on error. */
 static size_t parse_hex(const char* hex, uint8_t* out, size_t max_len)
@@ -35,11 +46,11 @@ static size_t parse_hex(const char* hex, uint8_t* out, size_t max_len)
 
     for (size_t i = 0; i < digits / 2; i++)
     {
-        unsigned int value = 0;
-        if (!isxdigit((unsigned char)hex[2 * i]) || !isxdigit((unsigned char)hex[(2 * i) + 1]) ||
-            sscanf(&hex[2 * i], "%2x", &value) != 1)
+        int high = hex_digit_value(hex[2 * i]);
+        int low  = hex_digit_value(hex[(2 * i) + 1]);
+        if (high < 0 || low < 0)
             return 0;
-        out[i] = (uint8_t)value;
+        out[i] = (uint8_t)((high << 4) | low);
     }
     return digits / 2;
 }
@@ -91,6 +102,25 @@ static void print_key_schedule(const uint8_t* expanded_key, size_t num_rounds)
     printf("\n");
 }
 
+/** @brief Maps a key length in bytes to its aes_key_size_t. Returns 0 if the length is not 16, 24 or 32. */
+static int key_size_from_length(size_t length, aes_key_size_t* key_size)
+{
+    switch (length)
+    {
+        case 16:
+            *key_size = AES_KEY_SIZE_128;
+            return 1;
+        case 24:
+            *key_size = AES_KEY_SIZE_192;
+            return 1;
+        case 32:
+            *key_size = AES_KEY_SIZE_256;
+            return 1;
+        default:
+            return 0;
+    }
+}
+
 int main(int argc, char* argv[])
 {
     const char* key_hex       = argc > 1 ? argv[1] : DEFAULT_KEY;
@@ -99,16 +129,17 @@ int main(int argc, char* argv[])
     uint8_t key[AES_KEY_SIZE_256];
     uint8_t plaintext[AES_BLOCK_SIZE];
 
-    size_t key_len    = parse_hex(key_hex, key, sizeof(key));
-    size_t num_rounds = aes_num_rounds((aes_key_size_t)key_len);
-    if (num_rounds == 0 || parse_hex(plaintext_hex, plaintext, sizeof(plaintext)) != AES_BLOCK_SIZE)
+    aes_key_size_t key_size = AES_KEY_SIZE_128;
+    size_t         key_len  = parse_hex(key_hex, key, sizeof(key));
+    if (!key_size_from_length(key_len, &key_size) ||
+        parse_hex(plaintext_hex, plaintext, sizeof(plaintext)) != AES_BLOCK_SIZE)
     {
         fprintf(stderr, "Usage: %s [KEY_HEX [PLAINTEXT_HEX]]\n", argv[0]);
         fprintf(stderr, "  KEY_HEX:       32, 48 or 64 hex digits (AES-128, AES-192, AES-256)\n");
         fprintf(stderr, "  PLAINTEXT_HEX: 32 hex digits (one 16-byte block)\n");
         return 1;
     }
-    aes_key_size_t key_size = (aes_key_size_t)key_len;
+    size_t num_rounds = aes_num_rounds(key_size);
 
     printf("AES-%zu: Nk = %zu words, Nr = %zu rounds\n", key_len * 8, key_len / AES_WORD_SIZE, num_rounds);
     print_hex_line("Key:", key, key_len);

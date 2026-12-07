@@ -1,0 +1,26 @@
+name: Set up LLVM / Clang
+description: >
+  Installs a pinned LLVM release (clang, clang-format, clang-tidy and the
+  clang static analyzer) from apt.llvm.org, so every job uses exactly the
+  same tool versions as everyone else running the checks locally.
+
+inputs:
+  version:
+    description: LLVM major version to install
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install LLVM ${{ inputs.version }}
+      shell: bash
+      run: |
+        wget -q https://apt.llvm.org/llvm.sh
+        chmod +x llvm.sh
+        sudo ./llvm.sh "${{ inputs.version }}"
+        sudo apt-get install -y \
+          "clang-format-${{ inputs.version }}" \
+          "clang-tidy-${{ inputs.version }}" \
+          "clang-tools-${{ inputs.version }}"
+        rm llvm.sh
+        "clang-${{ inputs.version }}" --version

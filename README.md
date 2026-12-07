@@ -1,7 +1,7 @@
 # AES Implementation in C: Learn AES Step by Step
 
-[![Unit Testing](https://github.com/m3y54m/aes-in-c/actions/workflows/unit-testing.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/unit-testing.yml)
-[![C Static Analysis](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml)
+[![CI](https://github.com/m3y54m/aes-in-c/actions/workflows/ci.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/ci.yml)
+[![Static Analysis](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml)
 
 A small, readable implementation of the **Advanced Encryption Standard (AES)** in C, together with a **step-by-step course** that explains every part of the algorithm, from "what is encryption?" to the finite field math behind the S-box.
 
@@ -23,7 +23,7 @@ Every building block of AES lives in its own short source file, has its own chap
 
 ## Quick start
 
-You need a C compiler (GCC or Clang) and [CMake](https://cmake.org/) 3.13 or newer.
+You need a C compiler and [CMake](https://cmake.org/) 3.13 or newer. The project is developed and checked with **Clang** (version 21 in CI), and also builds with GCC and Apple Clang.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
@@ -87,6 +87,10 @@ The source code is organised so that **each file matches one chapter** of the co
 │   └── aes.c                 Ch. 3, 10, 11   State mapping, cipher, inverse cipher, public API
 ├── examples/
 │   └── aes_trace.c           Prints the state after every step of every round
+├── .github/
+│   ├── workflows/            CI: build and test, sanitizers, docs, static analysis
+│   ├── actions/setup-llvm/   Installs the pinned Clang/LLVM version used by CI
+│   └── scripts/              check_docs.py: finds broken links in the Markdown files
 ├── tests/
 │   ├── test_steps.c          Tests each building block (FIPS-197 Appendices A and B)
 │   └── test_aes.c            Whole-block known-answer tests (FIPS-197 Appendix C)
@@ -96,7 +100,42 @@ The source code is organised so that **each file matches one chapter** of the co
 └── .vscode/cmake-kits.json   CMake kits for the VS Code CMake Tools extension
 ```
 
-Continuous integration builds and tests every push ([unit-testing.yml](.github/workflows/unit-testing.yml)) and runs Cppcheck static analysis ([static-analysis.yml](.github/workflows/static-analysis.yml)), whose report is published to [GitHub Pages](https://m3y54m.github.io/aes-in-c/static-analysis/).
+## Continuous integration
+
+Every push and pull request runs the checks below on GitHub Actions. Open a run and look at the **Summary** page: each job explains what it checks and why, and the main build job prints a complete AES trace.
+
+| Workflow | Job | What it teaches |
+|----------|-----|-----------------|
+| [CI](.github/workflows/ci.yml) | Build and test with Clang 21 (Debug and Release), Apple Clang on macOS and GCC | The code is portable standard C and passes the FIPS-197 tests with every compiler, with all warnings treated as errors |
+| | Sanitizers (AddressSanitizer + UndefinedBehaviorSanitizer) | C doesn't check array bounds or overflow at run time; these tools do |
+| | Documentation | No broken links, and the diagrams match the generator script |
+| [Static Analysis](.github/workflows/static-analysis.yml) | clang-format | Consistent formatting, defined in [.clang-format](.clang-format) |
+| | clang-tidy | Known bug patterns, configured (with reasons) in [.clang-tidy](.clang-tidy) |
+| | Clang Static Analyzer | Bugs found by simulating every path through the code |
+
+You can run the same checks locally (with Clang 21 installed as `clang-21` etc.):
+
+```sh
+# Build and test with Clang
+cmake -S . -B build -DCMAKE_C_COMPILER=clang-21 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake --build build && ctest --test-dir build --output-on-failure
+
+# Sanitizers
+cmake -S . -B build-asan -DCMAKE_C_COMPILER=clang-21 -DCMAKE_BUILD_TYPE=Debug \
+  "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" \
+  "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+cmake --build build-asan && ctest --test-dir build-asan --output-on-failure
+
+# Static analysis
+git ls-files '*.c' '*.h' | xargs clang-format-21 --dry-run --Werror
+run-clang-tidy-21 -p build -quiet
+scan-build-21 --use-cc=clang-21 cmake -S . -B build-analyzer
+scan-build-21 --use-cc=clang-21 --status-bugs cmake --build build-analyzer
+
+# Documentation
+python3 .github/scripts/check_docs.py
+python3 docs/images/generate_diagrams.py && git diff --exit-code docs/images
+```
 
 ## Credits
 

@@ -1,0 +1,171 @@
+# Builds the library, runs the tests and shows AES at work.
+#
+# Clang is the main compiler. Each job's summary page explains what the job
+# checks and why that matters, and the main job prints a complete AES
+# encryption trace.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LLVM_VERSION: 21
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The main configuration: the newest Clang, with debug info.
+          - name: Clang 21 · Linux · Debug
+            os: ubuntu-24.04
+            cc: clang-21
+            build_type: Debug
+            install_llvm: true
+            show_trace: true
+          # The same compiler with optimisations on: some bugs only appear here.
+          - name: Clang 21 · Linux · Release
+            os: ubuntu-24.04
+            cc: clang-21
+            build_type: Release
+            install_llvm: true
+          # Apple's Clang on macOS (ARM64): a different OS and CPU architecture.
+          - name: Apple Clang · macOS
+            os: macos-latest
+            cc: clang
+            build_type: Release
+          # GCC, to show the code is portable standard C, not Clang-specific.
+          - name: GCC · Linux
+            os: ubuntu-24.04
+            cc: gcc
+            build_type: Release
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install Clang ${{ env.LLVM_VERSION }}
+        if: matrix.install_llvm
+        uses: ./.github/actions/setup-llvm
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      - name: Configure (CMake)
+        run: >
+          cmake -S . -B build
+          -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+      - name: Build (all warnings are errors)
+        run: cmake --build build --parallel
+
+      - name: Run the tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Show AES at work
+        if: matrix.show_trace
+        run: |
+          {
+            echo "## AES-128, step by step"
+            echo
+            echo "This is the output of \`aes_trace\`, built and run by this job. It encrypts the worked"
+            echo "example from FIPS-197 Appendix B and prints the 4x4 state after every step of every"
+            echo "round. See [Chapter 10](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs/10-encryption.md) for how to read it."
+            echo
+            echo '```text'
+            ./build/aes_trace
+            echo '```'
+            echo
+            echo "## One bit changes everything"
+            echo
+            echo "The same key, two messages that differ in a single bit ('o' = 0x6f vs 'n' = 0x6e):"
+            echo
+            echo '```text'
+            KEY=$(printf 'Thats my Kung Fu' | xxd -p)
+            echo "\"Two One Nine Two\" -> $(./build/aes_trace "$KEY" "$(printf 'Two One Nine Two' | xxd -p)" | grep Ciphertext)"
+            echo "\"Two One Nine Twn\" -> $(./build/aes_trace "$KEY" "$(printf 'Two One Nine Twn' | xxd -p)" | grep Ciphertext)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  sanitizers:
+    name: Sanitizers (ASan + UBSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install Clang ${{ env.LLVM_VERSION }}
+        uses: ./.github/actions/setup-llvm
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      # Works around an incompatibility between AddressSanitizer and the large
+      # address-space randomisation used by recent Linux kernels.
+      - name: Prepare the kernel for AddressSanitizer
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Configure with sanitizers
+        run: >
+          cmake -S . -B build
+          -DCMAKE_C_COMPILER=clang-${{ env.LLVM_VERSION }}
+          -DCMAKE_BUILD_TYPE=Debug
+          "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run the tests under the sanitizers
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Explain this job
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## What do the sanitizers check?
+
+          C does not check array bounds or integer overflow at run time. A bug such as reading
+          `sbox[256]` or writing past the end of the 240-byte expanded key may *seem* to work and
+          still give wrong results or leak memory contents.
+
+          This job rebuilds everything with Clang's run-time checkers and runs all the tests again:
+
+          | Sanitizer | Catches |
+          |-----------|---------|
+          | **AddressSanitizer** (`-fsanitize=address`) | out-of-bounds reads/writes, use-after-free, memory leaks |
+          | **UndefinedBehaviorSanitizer** (`-fsanitize=undefined`) | signed overflow, invalid shifts, misaligned pointers, ... |
+
+          Any error stops the tests and fails the job. Try it locally: see the
+          [README](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/README.md#continuous-integration).
+          EOF
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Check links in the Markdown files
+        run: python3 .github/scripts/check_docs.py
+
+      - name: Check that the diagrams are up to date
+        run: |
+          python3 docs/images/generate_diagrams.py
+          if ! git diff --exit-code --stat -- docs/images; then
+            echo "::error::The SVG diagrams are out of date. Run 'python3 docs/images/generate_diagrams.py' and commit the result."
+            exit 1
+          fi

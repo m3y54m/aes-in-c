@@ -1,83 +1,128 @@
-name: C Static Analysis
+# Looks for bugs and style problems without running the code.
+#
+# Three Clang-based tools, from simplest to deepest:
+#   1. clang-format:          is the code formatted consistently?
+#   2. clang-tidy:            does the code contain known bug patterns?
+#   3. Clang Static Analyzer: can any path through the code misbehave?
+name: Static Analysis
 
-# Controls when the workflow will run
 on:
   push:
-    branches: [ master, main ]
+    branches: [main, master]
   pull_request:
-    branches: [ master, main ]
+    branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LLVM_VERSION: 21
+
 jobs:
-  cppcheck:
-    name: Run Cppcheck 🔬
-    runs-on: ubuntu-latest
+  format:
+    name: Formatting (clang-format)
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
+      - name: Check out the code
         uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cppcheck
+      - name: Install Clang ${{ env.LLVM_VERSION }}
+        uses: ./.github/actions/setup-llvm
+        with:
+          version: ${{ env.LLVM_VERSION }}
 
-      - name: Create compilation database
-        run: cmake -B build -S . -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Check formatting against .clang-format
+        run: git ls-files '*.c' '*.h' | xargs "clang-format-${LLVM_VERSION}" --dry-run --Werror
 
-      - name: Run Cppcheck Analysis
-        run: >
-          cppcheck
-          --project=build/compile_commands.json
-          --enable=all
-          --inconclusive
-          --suppress=missingIncludeSystem
-          --xml
-          --error-exitcode=1
-          -i build
-          2> cppcheck-report.xml
-
-      - name: Generate HTML report
-        run: cppcheck-htmlreport --file=cppcheck-report.xml --report-dir=cppcheck-html --source-dir=.
-      
-      - name: Upload Cppcheck HTML report
-        uses: actions/upload-artifact@v4
+      - name: Explain this job
         if: always()
-        with:
-          name: cppcheck-html-report
-          path: cppcheck-html
-
-  deploy-pages:
-    name: Deploy to GitHub Pages 🚀
-    # This job requires the cppcheck job to succeed first
-    needs: cppcheck
-    # Only run this job on pushes to the main branch, not on pull requests
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    
-    # Grant permissions for the action to push to the gh-pages branch
-    permissions:
-      contents: write
-      
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download HTML report artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: cppcheck-html-report
-          path: ./report # Download the artifact into a 'report' directory
-
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          # The directory to publish from (where we downloaded the artifact)
-          publish_dir: ./report
-          # The directory to publish to on the gh-pages branch
-          destination_dir: ./static-analysis
-          # Cleans the destination directory before publishing
-          keep_files: false
-
-      - name: Show Deployed URL
         run: |
-          # Extracts the repository name from the full 'owner/repo' string
-          REPO_NAME=$(echo "${{ github.repository }}" | cut -d'/' -f2)
-          echo "✅ View the deployed report at: https://${{ github.repository_owner }}.github.io/${REPO_NAME}/static-analysis/"
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## Why check formatting?
+
+          Consistent formatting makes code easier to read and makes diffs show only real changes.
+          The rules live in [`.clang-format`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/.clang-format).
+          If this job fails, run `clang-format -i` on the files it lists and commit the result.
+          EOF
+
+  clang-tidy:
+    name: Linting (clang-tidy)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install Clang ${{ env.LLVM_VERSION }}
+        uses: ./.github/actions/setup-llvm
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      # clang-tidy needs to know how every file is compiled; CMake writes that
+      # into build/compile_commands.json.
+      - name: Create the compilation database
+        run: >
+          cmake -S . -B build
+          -DCMAKE_C_COMPILER=clang-${{ env.LLVM_VERSION }}
+          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Run clang-tidy with the checks from .clang-tidy
+        run: run-clang-tidy-${LLVM_VERSION} -p build -quiet
+
+      - name: Explain this job
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## What does clang-tidy check?
+
+          clang-tidy knows hundreds of bug patterns, such as integer conversions that silently lose
+          data, misleading `if` conditions or unchecked conversions of user input. The checks
+          used here are listed, with the reasons for each exception, in
+          [`.clang-tidy`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/.clang-tidy).
+          Every finding fails the job.
+          EOF
+
+  clang-analyzer:
+    name: Clang Static Analyzer
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install Clang ${{ env.LLVM_VERSION }}
+        uses: ./.github/actions/setup-llvm
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      # scan-build swaps in its own compiler wrapper while CMake configures the
+      # project, so CMAKE_C_COMPILER must not be set here (it would bypass the
+      # analyzer). --use-cc tells the wrapper which real compiler to call.
+      - name: Analyze the whole build
+        run: |
+          scan-build-${LLVM_VERSION} --use-cc="clang-${LLVM_VERSION}" cmake -S . -B build
+          scan-build-${LLVM_VERSION} -o analyzer-report --status-bugs --use-cc="clang-${LLVM_VERSION}" \
+            cmake --build build
+
+      - name: Upload the report (only if bugs were found)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clang-analyzer-report
+          path: analyzer-report
+
+      - name: Explain this job
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## What does the Clang Static Analyzer do?
+
+          Instead of running the program, the analyzer *simulates* every path through each
+          function: "what if this pointer is NULL here?", "what if this loop runs zero times?".
+          It reports paths that lead to bugs such as NULL dereferences, use of uninitialized
+          values or memory leaks. If it finds anything, this job fails and an HTML report
+          with a step-by-step explanation of each bug is attached to the run as an artifact.
+          EOF
