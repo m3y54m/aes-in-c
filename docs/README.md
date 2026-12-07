@@ -1,0 +1,83 @@
+# Learn AES Step by Step
+
+This folder is a small course on the **Advanced Encryption Standard (AES)**. It starts from "what is encryption?" and ends with a complete, working AES implementation in C that you can run, trace and test.
+
+> [!CAUTION]
+> The code in this repository is for **learning only**. Do not use it to protect real data. [Chapter 12](12-using-aes-safely.md) explains why, and what to use instead.
+
+## How the course works
+
+Every chapter covers **one idea** and follows the same pattern:
+
+1. **Why**: the problem this piece of AES solves.
+2. **How**: the idea, with diagrams.
+3. **Intuition**: boxes marked 💡 give an everyday picture (a combination lock, shuffling cards, kneading dough, ...), and small toy examples show the idea with numbers you can follow in your head.
+4. **Worked example**: real numbers taken from the AES standard (FIPS-197), so you can check every byte by hand.
+5. **In the code**: the matching C source file. Each AES building block lives in its own small file.
+6. **Try it yourself**: short exercises using the trace program and the tests.
+
+## Learning path
+
+| # | Chapter | You will learn | Code |
+|---|---------|----------------|------|
+| **Part I: Foundations** | | | |
+| 1 | [Cryptography basics](01-cryptography-basics.md) | Plaintext, ciphertext, keys, block ciphers, confusion and diffusion | |
+| 2 | [AES at a glance](02-aes-at-a-glance.md) | Where AES comes from and how its rounds are put together | |
+| 3 | [Bytes, words and the state](03-bytes-and-the-state.md) | Hex notation, XOR, and how 16 bytes become a 4×4 grid | [aes.c](../src/aes.c) |
+| 4 | [Finite field math](04-finite-field-math.md) | The "byte arithmetic" AES uses: GF(2⁸) | [gf256.c](../src/gf256.c) |
+| **Part II: The four round steps** | | | |
+| 5 | [SubBytes](05-subbytes.md) | The S-box, the only non-linear step | [sub_bytes.c](../src/sub_bytes.c) |
+| 6 | [ShiftRows](06-shiftrows.md) | Spreading bytes across columns | [shift_rows.c](../src/shift_rows.c) |
+| 7 | [MixColumns](07-mixcolumns.md) | Mixing the bytes inside each column | [mix_columns.c](../src/mix_columns.c) |
+| 8 | [AddRoundKey](08-addroundkey.md) | Bringing the secret key in | [add_round_key.c](../src/add_round_key.c) |
+| **Part III: Putting it together** | | | |
+| 9 | [Key expansion](09-key-expansion.md) | Turning one key into a round key for every round | [key_expansion.c](../src/key_expansion.c) |
+| 10 | [Encryption](10-encryption.md) | The complete cipher, round by round | [aes.c](../src/aes.c) |
+| 11 | [Decryption](11-decryption.md) | Running everything backwards | [aes.c](../src/aes.c) |
+| **Part IV: The real world** | | | |
+| 12 | [Using AES safely](12-using-aes-safely.md) | Modes of operation, authentication, side channels | |
+| | [Glossary and references](glossary.md) | All the terms in one place, plus further reading | |
+
+> [!TIP]
+> If you are in a hurry, read chapters 2, 3 and 10 first to see the big picture, then come back for the details. Chapter 4 is the most mathematical one: on a first read you can treat "multiplication in GF(2⁸)" as a black box function and return to it later.
+
+## What you need
+
+- Basic C (arrays, loops, functions, pointers).
+- Comfort with binary and hexadecimal numbers helps, but [chapter 3](03-bytes-and-the-state.md) gives a refresher.
+- No prior cryptography or advanced math is needed.
+
+## Your two best tools
+
+**The trace program** prints the 4×4 state after every single step of every round:
+
+```sh
+./build/aes_trace                                  # the worked example from FIPS-197 Appendix B
+./build/aes_trace 000102030405060708090a0b0c0d0e0f # your own key (32, 48 or 64 hex digits)
+./build/aes_trace <key-hex> <plaintext-hex>        # your own key and 16-byte block
+```
+
+**The step tests** in [tests/test_steps.c](../tests/test_steps.c) check every building block against numbers printed in the AES standard. When you change something to experiment, run them to see exactly which step broke:
+
+```sh
+cmake --build build && ctest --test-dir build --output-on-failure
+```
+
+See the [main README](../README.md#quick-start) for how to build the project.
+
+## Notation used throughout
+
+Many examples use a readable message, `Two One Nine Two`, encrypted with the key `Thats my Kung Fu`. Both are exactly 16 characters, i.e. one AES-128 block and one AES-128 key, so you can follow the text through the whole cipher with `aes_trace`.
+
+| Notation | Meaning |
+|----------|---------|
+| `0x57`, `{57}` | A byte written in hexadecimal. FIPS-197 writes `{57}`; C writes `0x57`. |
+| `⊕` | Bitwise XOR (`^` in C). In AES this is also "addition". |
+| `•` | Multiplication in the finite field GF(2⁸) (`gf_mul()` in the code). |
+| `s[r][c]` | The state byte in row `r`, column `c`. |
+| `w[i]` | Word number `i` (4 bytes) of the expanded key. |
+| Nk, Nr, Nb | Key length in words (4/6/8), number of rounds (10/12/14), block length in words (always 4). |
+
+---
+
+Next: [Chapter 1: Cryptography basics ➡](01-cryptography-basics.md)
