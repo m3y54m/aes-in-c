@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420">
+<defs><marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="arrow-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="arrow-d97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker></defs>
+<rect x="0.5" y="0.5" width="1039" height="419" rx="10" fill="white" stroke="#e2e8f0"/>
+<text x="910" y="85.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="bold" fill="#64748b">round key 0</text>
+<rect x="170" y="60" width="120" height="50" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="230.0" y="76" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w0</text>
+<text x="230.0" y="95" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">2b7e1516</text>
+<rect x="370" y="60" width="120" height="50" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="430.0" y="76" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w1</text>
+<text x="430.0" y="95" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">28aed2a6</text>
+<rect x="570" y="60" width="120" height="50" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="630.0" y="76" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w2</text>
+<text x="630.0" y="95" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">abf71588</text>
+<rect x="770" y="60" width="120" height="50" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="830.0" y="76" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w3</text>
+<text x="830.0" y="95" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">09cf4f3c</text>
+<text x="910" y="200.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="bold" fill="#64748b">round key 1</text>
+<rect x="170" y="175" width="120" height="50" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="230.0" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w4</text>
+<text x="230.0" y="210" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">a0fafe17</text>
+<circle cx="130" cy="200.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="119" y1="200.0" x2="141" y2="200.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="130" y1="189.0" x2="130" y2="211.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="141" y1="200.0" x2="168" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 200 110 V 159 H 130 V 187.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 860 110 V 145 H 55 V 182" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)" stroke-dasharray="5 3"/>
+<rect x="20" y="184" width="70" height="32" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+<text x="55" y="200" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b" font-style="italic">g</text>
+<line x1="90" y1="200.0" x2="117" y2="200.0" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrow-d97706)"/>
+<rect x="370" y="175" width="120" height="50" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="430.0" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w5</text>
+<text x="430.0" y="210" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">88542cb1</text>
+<circle cx="330" cy="200.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="319" y1="200.0" x2="341" y2="200.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="330" y1="189.0" x2="330" y2="211.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="341" y1="200.0" x2="368" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 400 110 V 159 H 330 V 187.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="290" y1="200.0" x2="317" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="570" y="175" width="120" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="630.0" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w6</text>
+<text x="630.0" y="210" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">23a33939</text>
+<circle cx="530" cy="200.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="519" y1="200.0" x2="541" y2="200.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="530" y1="189.0" x2="530" y2="211.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="541" y1="200.0" x2="568" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 600 110 V 159 H 530 V 187.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="490" y1="200.0" x2="517" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="770" y="175" width="120" height="50" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="830.0" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w7</text>
+<text x="830.0" y="210" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">2a6c7605</text>
+<circle cx="730" cy="200.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="719" y1="200.0" x2="741" y2="200.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="730" y1="189.0" x2="730" y2="211.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="741" y1="200.0" x2="768" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 800 110 V 159 H 730 V 187.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="690" y1="200.0" x2="717" y2="200.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<text x="910" y="315.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="bold" fill="#64748b">round key 2</text>
+<rect x="170" y="290" width="120" height="50" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="230.0" y="306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w8</text>
+<text x="230.0" y="325" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">f2c295f2</text>
+<circle cx="130" cy="315.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="119" y1="315.0" x2="141" y2="315.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="130" y1="304.0" x2="130" y2="326.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="141" y1="315.0" x2="168" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 200 225 V 274 H 130 V 302.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 860 225 V 260 H 55 V 297" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)" stroke-dasharray="5 3"/>
+<rect x="20" y="299" width="70" height="32" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+<text x="55" y="315" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b" font-style="italic">g</text>
+<line x1="90" y1="315.0" x2="117" y2="315.0" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrow-d97706)"/>
+<rect x="370" y="290" width="120" height="50" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="430.0" y="306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w9</text>
+<text x="430.0" y="325" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">7a96b943</text>
+<circle cx="330" cy="315.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="319" y1="315.0" x2="341" y2="315.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="330" y1="304.0" x2="330" y2="326.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="341" y1="315.0" x2="368" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 400 225 V 274 H 330 V 302.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="290" y1="315.0" x2="317" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="570" y="290" width="120" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="630.0" y="306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w10</text>
+<text x="630.0" y="325" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">5935807a</text>
+<circle cx="530" cy="315.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="519" y1="315.0" x2="541" y2="315.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="530" y1="304.0" x2="530" y2="326.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="541" y1="315.0" x2="568" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 600 225 V 274 H 530 V 302.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="490" y1="315.0" x2="517" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="770" y="290" width="120" height="50" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="830.0" y="306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w11</text>
+<text x="830.0" y="325" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">7359f67f</text>
+<circle cx="730" cy="315.0" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="719" y1="315.0" x2="741" y2="315.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="730" y1="304.0" x2="730" y2="326.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="741" y1="315.0" x2="768" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 800 225 V 274 H 730 V 302.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="690" y1="315.0" x2="717" y2="315.0" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<text x="520" y="368" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">⋮  continues the same way up to w43 (round key 10)</text>
+<text x="520" y="394" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">Every word = (word directly above) ⊕ (word to its left).  First word of a row: the left neighbour is g(last word of the row above).</text>
+</svg>

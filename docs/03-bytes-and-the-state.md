@@ -96,6 +96,8 @@ row 3   |   in[3]      in[7]      in[11]     in[15]  |
 
 or, as a formula: **`s[r][c] = in[r + 4c]`**.
 
+![The 16 bytes of "Two One Nine Two" filling the 4x4 state column by column](images/state-mapping.svg)
+
 ### Worked example
 
 The plaintext from FIPS-197 Appendix B is `32 43 f6 a8 | 88 5a 30 8d | 31 31 98 a2 | e0 37 07 34`. Each group of four becomes one column:

@@ -43,7 +43,7 @@ alternated with mixing in a **round key** derived from the secret key.
 
 AES arranges the 16-byte block as a 4×4 grid of bytes called the **state**. All the steps of AES are operations on this grid: on single bytes, on rows, or on columns.
 
-![The state and the key arranged as 4×4 grids](https://user-images.githubusercontent.com/1549028/234524844-c4aabe3b-eab8-4897-82f6-28abf2ec1b5d.png)
+![The 16 bytes of "Two One Nine Two" filling the 4x4 state column by column](images/state-mapping.svg)
 
 [Chapter 3](03-bytes-and-the-state.md) explains exactly how the bytes are placed in the grid.
 
@@ -71,32 +71,13 @@ All four steps are **invertible**, which is what makes decryption possible.
 >
 > The code book, the slides and the blend are public; only the stencils are secret. Each move alone is easy to undo, but after 10 rounds of all four the board is thoroughly scrambled, and you can't unscramble it without the stencils.
 
+Here is one real round (round 1 of the example in FIPS-197 Appendix B). The colours track which column each byte came from:
+
+![One AES round on real data: SubBytes, ShiftRows, MixColumns and AddRoundKey](images/round-example.svg)
+
 ## The whole algorithm
 
-```mermaid
-flowchart TD
-    K(["Cipher key<br/>16, 24 or 32 bytes"]) --> KE["KeyExpansion<br/>(ch. 9)"]
-    KE --> RK(["Nr + 1 round keys<br/>16 bytes each"])
-
-    P(["Plaintext: 16 bytes"]) --> ARK0["AddRoundKey<br/>(round key 0)"]
-    ARK0 --> LOOP
-
-    subgraph LOOP ["Rounds 1 to Nr - 1"]
-        direction TB
-        SB["SubBytes"] --> SR["ShiftRows"] --> MC["MixColumns"] --> ARK["AddRoundKey<br/>(round key i)"]
-    end
-
-    LOOP --> FINAL
-    subgraph FINAL ["Final round Nr (no MixColumns)"]
-        direction TB
-        SB2["SubBytes"] --> SR2["ShiftRows"] --> ARK2["AddRoundKey<br/>(round key Nr)"]
-    end
-
-    FINAL --> C(["Ciphertext: 16 bytes"])
-    RK -.-> ARK0
-    RK -.-> ARK
-    RK -.-> ARK2
-```
+![The structure of AES: an initial AddRoundKey, Nr - 1 full rounds, a final round without MixColumns, and the key expansion feeding a round key to every AddRoundKey](images/aes-structure.svg)
 
 Or as pseudo-code:
 
@@ -117,8 +98,6 @@ Cipher(plaintext, key):
     AddRoundKey(state, roundKeys[Nr])
     return state
 ```
-
-![Overview of the AES encryption process](https://user-images.githubusercontent.com/1549028/234524395-752bb3be-813c-40ff-8dd0-f0a02029d229.png)
 
 Things to notice:
 

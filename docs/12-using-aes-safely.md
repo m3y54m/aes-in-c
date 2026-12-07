@@ -35,6 +35,8 @@ block 2: "YELLOW SUBMARINE"  ->  023f6de1f6cebec7b93a91665c42eacc
 
 An eavesdropper can't read the text, but immediately sees that "the second half repeats the first half". In a database of encrypted salaries, they'd see who earns the same as whom. In an image, they'd see the outline of the picture.
 
+![ECB mode: two identical plaintext blocks produce two identical ciphertext blocks](images/mode-ecb.svg)
+
 ### CBC (Cipher Block Chaining)
 
 Each plaintext block is XORed with the previous ciphertext block before encryption. The first block uses a random **initialisation vector (IV)**:
@@ -42,6 +44,8 @@ Each plaintext block is XORed with the previous ciphertext block before encrypti
 ```
 C1 = AES(K, P1 ⊕ IV)    C2 = AES(K, P2 ⊕ C1)    C3 = AES(K, P3 ⊕ C2) ...
 ```
+
+![CBC mode: each plaintext block is XORed with the previous ciphertext block (or the IV) before encryption](images/mode-cbc.svg)
 
 Identical blocks now encrypt differently. CBC needs **padding** (usually PKCS#7) when the message isn't a multiple of 16 bytes, and careless handling of padding errors has led to real attacks ("padding oracle" attacks).
 
@@ -53,6 +57,8 @@ Encrypt a counter to produce a stream of pseudo-random bytes (a **keystream**) a
 keystream block i = AES(K, nonce || i)
 C_i = P_i ⊕ keystream block i
 ```
+
+![CTR mode: AES encrypts nonce and counter to produce a keystream that is XORed with the plaintext](images/mode-ctr.svg)
 
 CTR turns AES into a stream cipher: no padding, blocks can be processed in parallel, and decryption uses AES *encryption* too. Its one absolute rule: **never reuse a nonce with the same key**. If you do, `C ⊕ C' = P ⊕ P'` and the security collapses.
 

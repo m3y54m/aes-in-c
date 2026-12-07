@@ -20,7 +20,7 @@ ShiftRows rotates (cyclically shifts) each row of the state to the left. **Row `
  s30 s31 s32 s33            s33 s30 s31 s32
 ```
 
-![ShiftRows rotates row r by r positions](https://user-images.githubusercontent.com/1549028/234527634-c85f1b7b-6978-4f2e-9006-b7dec501b0e6.png)
+![ShiftRows rotates row r by r positions; colours show the original column of each byte](images/shiftrows.svg)
 
 As a formula: **`s'[r][c] = s[r][(c + r) mod 4]`**.
 

@@ -47,6 +47,8 @@ The trick is to see a byte's bits as the coefficients of a polynomial in a varia
 
 The coefficients are bits, and bit arithmetic wraps around: **1 + 1 = 0**. We never evaluate `x`; it is just a placeholder that marks bit positions.
 
+![The bits of {57} as the coefficients of the polynomial x^6 + x^4 + x^2 + x + 1](images/byte-polynomial.svg)
+
 ## Addition is XOR
 
 Add polynomials term by term. Since 1 + 1 = 0, matching terms cancel:
@@ -116,6 +118,8 @@ Multiplying by `x` (that is, by `{02}`) shifts every coefficient up by one: a **
 
 - If the top bit (x⁷) was 0, the result still fits in 8 bits. Done.
 - If the top bit was 1, the shift creates an `x⁸` term. Reduce by subtracting (= XORing) `m(x)`. The `x⁸` bit falls off the byte anyway, so in practice you **XOR with `0x1b`** (the lower 8 bits of `0x11b`).
+
+![xtime: shifting {57} left gives {ae}; shifting {ae} left overflows, so the result 5c is XORed with 1b to give 47](images/xtime.svg)
 
 > 💡 **Why `0x1b`? The clock again.** On a 12-hour clock "12 = 0", so anything that runs past 12 wraps around. In GF(2⁸), setting `m(x) = 0` gives the wrap-around rule **x⁸ = x⁴ + x³ + x + 1** (moving terms across the `=` doesn't change signs, since minus is plus). So when a bit falls off the top of the byte, it comes back in as `x⁴ + x³ + x + 1` = `0001 1011` = **`0x1b`**.
 

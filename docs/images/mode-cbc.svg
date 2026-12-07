@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="290" viewBox="0 0 760 290">
+<defs><marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="arrow-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="759" height="289" rx="10" fill="white" stroke="#e2e8f0"/>
+<text x="380" y="22" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">CBC: each block is XORed with the previous ciphertext first</text>
+<rect x="30" y="110" width="70" height="36" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="65" y="128" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">IV</text>
+<rect x="170" y="44" width="100" height="36" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="220" y="62" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">P1</text>
+<line x1="220" y1="80" x2="220" y2="114" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<circle cx="220" cy="128" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="209" y1="128" x2="231" y2="128" stroke="#475569" stroke-width="1.5"/>
+<line x1="220" y1="117" x2="220" y2="139" stroke="#475569" stroke-width="1.5"/>
+<line x1="100" y1="128" x2="207" y2="128" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="220" y1="139" x2="220" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="170" y="166" width="100" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="220" y="186" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AES</text>
+<line x1="148" y1="186" x2="168" y2="186" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)"/>
+<text x="138" y="186" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#dc2626">K</text>
+<line x1="220" y1="206" x2="220" y2="226" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="170" y="228" width="100" height="36" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="220" y="246" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">C1</text>
+<rect x="390" y="44" width="100" height="36" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="440" y="62" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">P2</text>
+<line x1="440" y1="80" x2="440" y2="114" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<circle cx="440" cy="128" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="429" y1="128" x2="451" y2="128" stroke="#475569" stroke-width="1.5"/>
+<line x1="440" y1="117" x2="440" y2="139" stroke="#475569" stroke-width="1.5"/>
+<path d="M 270 246 H 330 V 128 H 427" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="440" y1="139" x2="440" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="390" y="166" width="100" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="440" y="186" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AES</text>
+<line x1="368" y1="186" x2="388" y2="186" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)"/>
+<text x="358" y="186" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#dc2626">K</text>
+<line x1="440" y1="206" x2="440" y2="226" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="390" y="228" width="100" height="36" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="440" y="246" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">C2</text>
+<rect x="610" y="44" width="100" height="36" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="660" y="62" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">P3</text>
+<line x1="660" y1="80" x2="660" y2="114" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<circle cx="660" cy="128" r="11" fill="white" stroke="#475569" stroke-width="1.5"/>
+<line x1="649" y1="128" x2="671" y2="128" stroke="#475569" stroke-width="1.5"/>
+<line x1="660" y1="117" x2="660" y2="139" stroke="#475569" stroke-width="1.5"/>
+<path d="M 490 246 H 550 V 128 H 647" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="660" y1="139" x2="660" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="610" y="166" width="100" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="660" y="186" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AES</text>
+<line x1="588" y1="186" x2="608" y2="186" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)"/>
+<text x="578" y="186" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#dc2626">K</text>
+<line x1="660" y1="206" x2="660" y2="226" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="610" y="228" width="100" height="36" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+<text x="660" y="246" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">C3</text>
+<text x="700" y="128" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">…</text>
+</svg>

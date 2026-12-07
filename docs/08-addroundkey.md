@@ -19,7 +19,7 @@ s'[r][c] = s[r][c] ⊕ k[r][c]
 └──────┴──────┴──────┴──────┘       └──────┴──────┴──────┴──────┘   └──────┴──────┴──────┴──────┘
 ```
 
-![AddRoundKey XORs the state with the round key](https://user-images.githubusercontent.com/1549028/234528702-5610357c-50d2-4090-b8e8-0dab12024470.png)
+![AddRoundKey XORs every byte of the state with the matching byte of the round key, e.g. 04 XOR a0 = a4](images/addroundkey.svg)
 
 Equivalently, column `c` of the state is XORed with **word** `w[4·round + c]` of the expanded key.
 

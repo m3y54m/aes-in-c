@@ -70,27 +70,7 @@ In words:
 - But at the start of every group of Nk words, the previous word is first scrambled with **RotWord, SubWord and Rcon**.
 - AES-256 only: halfway through each group of 8 words, the previous word also goes through **SubWord**.
 
-![Key expansion: each new word depends on the previous word and the word Nk positions back](https://user-images.githubusercontent.com/1549028/234530304-2cec67ef-a750-4008-b6e3-ff29a95dcdd4.png)
-
-```mermaid
-flowchart LR
-    subgraph g0 ["Group 0 = cipher key"]
-        w0["w0"] ~~~ w1["w1"] ~~~ w2["w2"] ~~~ w3["w3"]
-    end
-    w3 --> F["RotWord → SubWord → ⊕ Rcon[1]"]
-    F --> X4(("⊕"))
-    w0 --> X4
-    X4 --> w4["w4"]
-    w4 --> X5(("⊕"))
-    w1 --> X5
-    X5 --> w5["w5"]
-    w5 --> X6(("⊕"))
-    w2 --> X6
-    X6 --> w6["w6"]
-    w6 --> X7(("⊕"))
-    w3 --> X7
-    X7 --> w7["w7"]
-```
+![AES-128 key expansion: every word is the word above XOR the word to its left; the first word of each round key uses g of the previous round key's last word](images/key-expansion.svg)
 
 ### Why these ingredients?
 
@@ -136,6 +116,10 @@ The key from FIPS-197 Appendix A.1 is `2b7e1516 28aed2a6 abf71588 09cf4f3c`, so 
 | ⊕ w[0] = `2b7e1516` | **`a0fafe17`** |
 
 **`w[5]`** (i = 5, plain XOR): `w[1] ⊕ w[4]` = `28aed2a6 ⊕ a0fafe17` = **`88542cb1`**.
+
+The whole computation of `w[4]`, byte by byte:
+
+![Computing w4: RotWord, SubWord and Rcon turn w3 into g(w3), which is XORed with w0](images/key-g-function.svg)
 
 Continuing gives `w[6] = 23a33939` and `w[7] = 2a6c7605`, so round key 1 is `a0fafe17 88542cb1 23a33939 2a6c7605`. Compare with the "Round key" box of round 1 in `./build/aes_trace`: its columns are exactly these four words.
 

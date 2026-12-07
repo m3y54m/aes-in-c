@@ -51,18 +51,7 @@ InvCipher(in, key):
 > [!NOTE]
 > **Why InvShiftRows before InvSubBytes?** Strictly reversing "SubBytes, ShiftRows" gives "InvShiftRows, InvSubBytes", which is what we do. But the order of these two doesn't actually matter: SubBytes changes each byte independently of its position, and ShiftRows moves bytes without changing them, so they **commute**. It's like putting on a hat and a pair of gloves: they don't interfere, so either order gives the same result. Socks and shoes, on the other hand, interfere, and so do AddRoundKey and InvMixColumns.
 
-```mermaid
-flowchart LR
-    subgraph ENC ["Encryption round i"]
-        direction LR
-        A1["SubBytes"] --> A2["ShiftRows"] --> A3["MixColumns"] --> A4["AddRoundKey(i)"]
-    end
-    subgraph DEC ["Decryption undoes it right to left"]
-        direction LR
-        B1["AddRoundKey(i)"] --> B2["InvMixColumns"] --> B3["InvShiftRows"] --> B4["InvSubBytes"]
-    end
-    ENC -.-> DEC
-```
+![Decryption runs the inverse steps of a round in the opposite order](images/encrypt-decrypt-mirror.svg)
 
 The code groups the steps slightly differently (InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns per loop iteration), but it's the same sequence of operations, just cut into loop iterations at a different place.
 

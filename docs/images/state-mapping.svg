@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540">
+<defs><marker id="arrow-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arrow-ea580c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="arrow-16a34a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="arrow-9333ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker></defs>
+<rect x="0.5" y="0.5" width="719" height="539" rx="10" fill="white" stroke="#e2e8f0"/>
+<rect x="40" y="50" width="40" height="48" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="60.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">T</text>
+<text x="60.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">54</text>
+<text x="60.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[0]</text>
+<rect x="80" y="50" width="40" height="48" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="100.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w</text>
+<text x="100.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">77</text>
+<text x="100.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[1]</text>
+<rect x="120" y="50" width="40" height="48" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="140.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">o</text>
+<text x="140.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6f</text>
+<text x="140.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[2]</text>
+<rect x="160" y="50" width="40" height="48" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="180.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">␣</text>
+<text x="180.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">20</text>
+<text x="180.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[3]</text>
+<rect x="200" y="50" width="40" height="48" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="220.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">O</text>
+<text x="220.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">4f</text>
+<text x="220.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[4]</text>
+<rect x="240" y="50" width="40" height="48" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="260.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">n</text>
+<text x="260.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6e</text>
+<text x="260.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[5]</text>
+<rect x="280" y="50" width="40" height="48" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="300.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">e</text>
+<text x="300.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">65</text>
+<text x="300.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[6]</text>
+<rect x="320" y="50" width="40" height="48" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="340.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">␣</text>
+<text x="340.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">20</text>
+<text x="340.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[7]</text>
+<rect x="360" y="50" width="40" height="48" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="380.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">N</text>
+<text x="380.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">4e</text>
+<text x="380.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[8]</text>
+<rect x="400" y="50" width="40" height="48" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="420.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">i</text>
+<text x="420.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">69</text>
+<text x="420.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[9]</text>
+<rect x="440" y="50" width="40" height="48" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="460.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">n</text>
+<text x="460.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6e</text>
+<text x="460.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[10]</text>
+<rect x="480" y="50" width="40" height="48" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="500.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">e</text>
+<text x="500.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">65</text>
+<text x="500.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[11]</text>
+<rect x="520" y="50" width="40" height="48" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="540.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">␣</text>
+<text x="540.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">20</text>
+<text x="540.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[12]</text>
+<rect x="560" y="50" width="40" height="48" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="580.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">T</text>
+<text x="580.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">54</text>
+<text x="580.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[13]</text>
+<rect x="600" y="50" width="40" height="48" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="620.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w</text>
+<text x="620.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">77</text>
+<text x="620.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[14]</text>
+<rect x="640" y="50" width="40" height="48" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="660.0" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">o</text>
+<text x="660.0" y="86" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6f</text>
+<text x="660.0" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">in[15]</text>
+<text x="40" y="28" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="bold" fill="#1e293b">Input: "Two One Nine Two" as 16 bytes</text>
+<rect x="40" y="50" width="640" height="48" rx="0" fill="none" stroke="#1e293b" stroke-width="2"/>
+<text x="190" y="318.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">row 0</text>
+<rect x="220" y="290" width="56" height="56" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="248.0" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">T</text>
+<text x="248.0" y="330" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">54</text>
+<rect x="276" y="290" width="56" height="56" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="304.0" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">O</text>
+<text x="304.0" y="330" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">4f</text>
+<rect x="332" y="290" width="56" height="56" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="360.0" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">N</text>
+<text x="360.0" y="330" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">4e</text>
+<rect x="388" y="290" width="56" height="56" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="416.0" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">␣</text>
+<text x="416.0" y="330" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">20</text>
+<text x="190" y="374.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">row 1</text>
+<rect x="220" y="346" width="56" height="56" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="248.0" y="366" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w</text>
+<text x="248.0" y="386" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">77</text>
+<rect x="276" y="346" width="56" height="56" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="304.0" y="366" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">n</text>
+<text x="304.0" y="386" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6e</text>
+<rect x="332" y="346" width="56" height="56" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="360.0" y="366" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">i</text>
+<text x="360.0" y="386" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">69</text>
+<rect x="388" y="346" width="56" height="56" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="416.0" y="366" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">T</text>
+<text x="416.0" y="386" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">54</text>
+<text x="190" y="430.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">row 2</text>
+<rect x="220" y="402" width="56" height="56" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="248.0" y="422" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">o</text>
+<text x="248.0" y="442" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6f</text>
+<rect x="276" y="402" width="56" height="56" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="304.0" y="422" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">e</text>
+<text x="304.0" y="442" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">65</text>
+<rect x="332" y="402" width="56" height="56" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="360.0" y="422" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">n</text>
+<text x="360.0" y="442" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6e</text>
+<rect x="388" y="402" width="56" height="56" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="416.0" y="422" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">w</text>
+<text x="416.0" y="442" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">77</text>
+<text x="190" y="486.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">row 3</text>
+<rect x="220" y="458" width="56" height="56" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="248.0" y="478" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">␣</text>
+<text x="248.0" y="498" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">20</text>
+<rect x="276" y="458" width="56" height="56" rx="0" fill="#ffedd5" stroke="#ea580c" stroke-width="1"/>
+<text x="304.0" y="478" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">␣</text>
+<text x="304.0" y="498" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">20</text>
+<rect x="332" y="458" width="56" height="56" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="360.0" y="478" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">e</text>
+<text x="360.0" y="498" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">65</text>
+<rect x="388" y="458" width="56" height="56" rx="0" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+<text x="416.0" y="478" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">o</text>
+<text x="416.0" y="498" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">6f</text>
+<rect x="220" y="290" width="224" height="224" rx="0" fill="none" stroke="#1e293b" stroke-width="2"/>
+<path d="M 46 124 V 132 H 194 V 124" fill="none" stroke="#2563eb" stroke-width="2"/>
+<text x="120.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#2563eb">bytes 0-3</text>
+<path d="M 120.0 160 C 120.0 224, 248.0 190, 248.0 260" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-2563eb)"/>
+<text x="248.0" y="276" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#2563eb">col 0</text>
+<path d="M 206 124 V 132 H 354 V 124" fill="none" stroke="#ea580c" stroke-width="2"/>
+<text x="280.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#ea580c">bytes 4-7</text>
+<path d="M 280.0 160 C 280.0 224, 304.0 190, 304.0 260" fill="none" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-ea580c)"/>
+<text x="304.0" y="276" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#ea580c">col 1</text>
+<path d="M 366 124 V 132 H 514 V 124" fill="none" stroke="#16a34a" stroke-width="2"/>
+<text x="440.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#16a34a">bytes 8-11</text>
+<path d="M 440.0 160 C 440.0 224, 360.0 190, 360.0 260" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-16a34a)"/>
+<text x="360.0" y="276" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#16a34a">col 2</text>
+<path d="M 526 124 V 132 H 674 V 124" fill="none" stroke="#9333ea" stroke-width="2"/>
+<text x="600.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#9333ea">bytes 12-15</text>
+<path d="M 600.0 160 C 600.0 224, 416.0 190, 416.0 260" fill="none" stroke="#9333ea" stroke-width="2" marker-end="url(#arrow-9333ea)"/>
+<text x="416.0" y="276" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#9333ea">col 3</text>
+<text x="570" y="350" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">s[r][c] = in[r + 4c]</text>
+<text x="570" y="380" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">Fill top to bottom,</text>
+<text x="570" y="398" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">then left to right,</text>
+<text x="570" y="416" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">like newspaper columns.</text>
+</svg>

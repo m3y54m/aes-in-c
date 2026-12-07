@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="370" viewBox="0 0 680 370">
+<defs><marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect x="0.5" y="0.5" width="679" height="369" rx="10" fill="white" stroke="#e2e8f0"/>
+<text x="160.0" y="30" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">Encryption: top to bottom</text>
+<text x="520.0" y="30" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">Decryption: bottom to top</text>
+<rect x="60" y="80" width="200" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="160.0" y="100.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">SubBytes</text>
+<rect x="420" y="80" width="200" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="520.0" y="100.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">InvSubBytes</text>
+<line x1="266" y1="100.0" x2="414" y2="100.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="340.0" y="90.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">undoes</text>
+<text x="38" y="100.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">1</text>
+<text x="642" y="100.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">4</text>
+<rect x="60" y="150" width="200" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="160.0" y="170.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">ShiftRows</text>
+<rect x="420" y="150" width="200" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="520.0" y="170.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">InvShiftRows</text>
+<line x1="266" y1="170.0" x2="414" y2="170.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="340.0" y="160.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">undoes</text>
+<text x="38" y="170.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">2</text>
+<text x="642" y="170.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">3</text>
+<rect x="60" y="220" width="200" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="160.0" y="240.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">MixColumns</text>
+<rect x="420" y="220" width="200" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="520.0" y="240.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">InvMixColumns</text>
+<line x1="266" y1="240.0" x2="414" y2="240.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="340.0" y="230.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">undoes</text>
+<text x="38" y="240.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">3</text>
+<text x="642" y="240.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">2</text>
+<rect x="60" y="290" width="200" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="160.0" y="310.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AddRoundKey</text>
+<rect x="420" y="290" width="200" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="520.0" y="310.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AddRoundKey</text>
+<line x1="266" y1="310.0" x2="414" y2="310.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="340.0" y="300.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">undoes</text>
+<text x="38" y="310.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">4</text>
+<text x="642" y="310.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#0284c7">1</text>
+<line x1="160.0" y1="120" x2="160.0" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="520.0" y1="150" x2="520.0" y2="122" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="160.0" y1="190" x2="160.0" y2="218" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="520.0" y1="220" x2="520.0" y2="192" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="160.0" y1="260" x2="160.0" y2="288" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="520.0" y1="290" x2="520.0" y2="262" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="160.0" y1="52" x2="160.0" y2="78" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="520.0" y1="80" x2="520.0" y2="52" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<text x="340" y="352" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">Like socks and shoes: the step done last is undone first.</text>
+</svg>

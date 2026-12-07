@@ -44,13 +44,13 @@ SubBytes replaces each of the 16 bytes of the state independently, using a fixed
 s[r][c] = S-box[ s[r][c] ]
 ```
 
-![SubBytes applies the S-box to every byte](https://user-images.githubusercontent.com/1549028/234528874-4cafa80c-01c0-4d59-a0a4-feb76e5243b2.png)
+![SubBytes looks up every byte of the state in the S-box, e.g. S(19) = d4](images/subbytes.svg)
 
 ### Reading the S-box table
 
 Split the input byte into two hex digits: the **first digit selects the row**, the **second digit selects the column**. For example `{53}` → row `5`, column `3` → **`{ed}`**.
 
-![The AES S-box](https://user-images.githubusercontent.com/1549028/234526149-a368a6c6-50d4-403e-82f1-0b1317b0e2ba.png)
+![The AES S-box as a 16x16 table, with the lookup S(53) = ed highlighted](images/sbox-table.svg)
 
 ## How the S-box is built
 

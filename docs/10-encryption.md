@@ -121,6 +121,10 @@ Ciphertext: 3925841d02dc09fbdc118597196a0b32
 
 Reading the output box column by column gives the ciphertext `39 25 84 1d | 02 dc 09 fb | dc 11 85 97 | 19 6a 0b 32`, exactly the value in FIPS-197.
 
+Here is round 1 again as a picture, with colours showing which column each byte came from:
+
+![Round 1 of the FIPS-197 example: SubBytes, ShiftRows, MixColumns and AddRoundKey](images/round-example.svg)
+
 The trace program re-implements the round loop with `printf`s in between, using the same step functions as the library, and at the end checks its result against `aes_encrypt()`. Read [examples/aes_trace.c](../examples/aes_trace.c) to see how.
 
 ## Watching diffusion happen
@@ -137,6 +141,8 @@ Encrypt two messages that differ in a single bit, `Two One Nine Two` and `Two On
 | round 5 | 16 | 57 |
 | ... | 16 | about 64 |
 | round 10 (ciphertext) | 16 | 64 |
+
+![Heat map of the differing bytes after each round: 1 byte, then 4, then all 16](images/diffusion.svg)
 
 Read the table as a story:
 

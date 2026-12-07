@@ -81,6 +81,8 @@ Imagine a cipher whose blocks are only 2 bits long. There are just 4 possible bl
 
 Each column is a permutation: no two plaintexts share a ciphertext, so decryption is just reading the table backwards. There are only 4! = 24 possible shuffles, so this toy is trivially breakable. AES is the same idea for 16-byte blocks: a key-selected shuffle of 2¹²⁸ values, where even writing down one shuffle is impossible, so it has to be *computed*. The rest of this course is about how AES computes its shuffle.
 
+![A toy block cipher on 2-bit blocks: each key shuffles the four possible blocks differently](images/toy-block-cipher.svg)
+
 ## Why simple ciphers fail
 
 **Caesar / ROT13** replaces each letter with the letter a fixed distance down the alphabet, e.g. with a shift of 3, `HELLO` becomes `KHOOR`. There are only 25 possible keys, and since `e` is the most common letter in English, the most common letter in the ciphertext gives the key away (*frequency analysis*).
@@ -160,6 +162,8 @@ Ciphertext: 15546cf6783838b7ab56435fb74ab546
 ```
 
 One bit of difference in, a completely different block out. Nothing in the second ciphertext hints that the two messages were almost identical.
+
+![The two ciphertexts as 128-bit grids, with the 64 bits that differ marked in red](images/avalanche.svg)
 
 ## Key takeaways
 

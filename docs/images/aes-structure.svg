@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="660" viewBox="0 0 660 660">
+<defs><marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="arrow-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="659" height="659" rx="10" fill="white" stroke="#e2e8f0"/>
+<rect x="150" y="20" width="220" height="36" rx="18" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="260" y="38" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">Plaintext (16 bytes)</text>
+<rect x="150" y="86" width="220" height="36" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="260.0" y="104.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AddRoundKey</text>
+<line x1="260" y1="56" x2="260" y2="84" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="130" y="150" width="260" height="220" rx="10" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="140" y="166" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" font-weight="normal" fill="#64748b">Rounds 1 … Nr − 1</text>
+<rect x="150" y="180" width="220" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="260.0" y="198.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">SubBytes</text>
+<rect x="150" y="226" width="220" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="260.0" y="244.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">ShiftRows</text>
+<rect x="150" y="272" width="220" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="260.0" y="290.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">MixColumns</text>
+<rect x="150" y="318" width="220" height="36" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="260.0" y="336.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AddRoundKey</text>
+<line x1="260" y1="122" x2="260" y2="178" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="260" y1="216" x2="260" y2="224" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="260" y1="262" x2="260" y2="270" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="260" y1="308" x2="260" y2="316" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<path d="M 150 336 H 112 V 198 H 146" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<text x="66" y="258" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">repeat</text>
+<text x="66" y="276" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">Nr − 1 times</text>
+<rect x="130" y="400" width="260" height="172" rx="10" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="140" y="416" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" font-weight="normal" fill="#64748b">Final round Nr (no MixColumns)</text>
+<rect x="150" y="430" width="220" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="260.0" y="448.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">SubBytes</text>
+<rect x="150" y="476" width="220" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="260.0" y="494.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">ShiftRows</text>
+<rect x="150" y="522" width="220" height="36" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="260.0" y="540.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">AddRoundKey</text>
+<line x1="260" y1="354" x2="260" y2="428" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="260" y1="466" x2="260" y2="474" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="260" y1="512" x2="260" y2="520" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="150" y="604" width="220" height="36" rx="18" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="260" y="622" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">Ciphertext (16 bytes)</text>
+<line x1="260" y1="558" x2="260" y2="602" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<rect x="470" y="20" width="170" height="36" rx="18" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="555" y="38" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">Cipher key</text>
+<line x1="555" y1="56" x2="555" y2="84" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)"/>
+<rect x="480" y="86" width="150" height="486" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="555" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">KeyExpansion</text>
+<text x="555" y="132" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">(chapter 9)</text>
+<text x="555" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">Nr + 1</text>
+<text x="555" y="178" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">round keys</text>
+<line x1="480" y1="104" x2="374" y2="104" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)" stroke-dasharray="5 3"/>
+<text x="427" y="93" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#dc2626">round key 0</text>
+<line x1="480" y1="336" x2="374" y2="336" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)" stroke-dasharray="5 3"/>
+<text x="427" y="325" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#dc2626">round key i</text>
+<line x1="480" y1="540" x2="374" y2="540" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-dc2626)" stroke-dasharray="5 3"/>
+<text x="427" y="529" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#dc2626">round key Nr</text>
+</svg>

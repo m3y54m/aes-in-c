@@ -26,7 +26,7 @@ The same operation is applied independently to each of the 4 columns.
 
 > 💡 **Everyday picture: four smoothies from four fruits.** Put four fruits (the four bytes of a column) on the counter and make four smoothies, each with a different recipe: smoothie 0 is "2 parts fruit 0, 3 parts fruit 1, 1 part each of fruits 2 and 3", smoothie 1 shifts the recipe by one, and so on. **Every smoothie contains every fruit**, so changing any single fruit changes the taste of all four smoothies. The unusual part is only the arithmetic used for "2 parts" and "3 parts" (GF(2⁸) instead of normal multiplication), which guarantees you can always "un-blend" the smoothies again.
 
-![MixColumns multiplies each column by a fixed matrix](https://user-images.githubusercontent.com/1549028/234528985-b6a569ea-9ba0-4897-b803-16919738b811.png)
+![MixColumns multiplies a column by a fixed matrix; every output byte depends on all four input bytes](images/mixcolumns.svg)
 
 > [!NOTE]
 > Each row of the matrix is the row above rotated one position to the right. That is because FIPS-197 actually defines MixColumns as multiplying the column, viewed as a polynomial, by the fixed polynomial `a(x) = {03}x³ + {01}x² + {01}x + {02}` modulo `x⁴ + 1`. The matrix is just a convenient way to write that.

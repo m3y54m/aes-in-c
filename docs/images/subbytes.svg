@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="250" viewBox="0 0 600 250">
+<defs><marker id="arrow-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect x="0.5" y="0.5" width="599" height="249" rx="10" fill="white" stroke="#e2e8f0"/>
+<text x="108.0" y="44" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">State</text>
+<rect x="40" y="60" width="34" height="34" rx="0" fill="#fde68a" stroke="#475569" stroke-width="1"/>
+<text x="57.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">19</text>
+<rect x="74" y="60" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="91.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">a0</text>
+<rect x="108" y="60" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="125.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">9a</text>
+<rect x="142" y="60" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="159.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">e9</text>
+<rect x="40" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="57.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">3d</text>
+<rect x="74" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="91.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">f4</text>
+<rect x="108" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="125.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">c6</text>
+<rect x="142" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="159.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">f8</text>
+<rect x="40" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="57.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">e3</text>
+<rect x="74" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="91.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">e2</text>
+<rect x="108" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="125.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">8d</text>
+<rect x="142" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="159.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">48</text>
+<rect x="40" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="57.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">be</text>
+<rect x="74" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="91.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">2b</text>
+<rect x="108" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="125.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">2a</text>
+<rect x="142" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="159.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">08</text>
+<rect x="40" y="60" width="136" height="136" rx="0" fill="none" stroke="#1e293b" stroke-width="2"/>
+<text x="492.0" y="44" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">After SubBytes</text>
+<rect x="424" y="60" width="34" height="34" rx="0" fill="#fde68a" stroke="#475569" stroke-width="1"/>
+<text x="441.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">d4</text>
+<rect x="458" y="60" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="475.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">e0</text>
+<rect x="492" y="60" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="509.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">b8</text>
+<rect x="526" y="60" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="543.0" y="77.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">1e</text>
+<rect x="424" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="441.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">27</text>
+<rect x="458" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="475.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">bf</text>
+<rect x="492" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="509.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">b4</text>
+<rect x="526" y="94" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="543.0" y="111.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">41</text>
+<rect x="424" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="441.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">11</text>
+<rect x="458" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="475.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">98</text>
+<rect x="492" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="509.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">5d</text>
+<rect x="526" y="128" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="543.0" y="145.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">52</text>
+<rect x="424" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="441.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">ae</text>
+<rect x="458" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="475.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">f1</text>
+<rect x="492" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="509.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">e5</text>
+<rect x="526" y="162" width="34" height="34" rx="0" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<text x="543.0" y="179.0" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#1e293b">30</text>
+<rect x="424" y="60" width="136" height="136" rx="0" fill="none" stroke="#1e293b" stroke-width="2"/>
+<rect x="232" y="108" width="136" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="300.0" y="128.0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#1e293b">S-box</text>
+<line x1="178" y1="128" x2="228" y2="128" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<line x1="368" y1="128" x2="420" y2="128" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-475569)"/>
+<text x="300" y="88" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="bold" fill="#d97706">e.g. S(19) = d4</text>
+<text x="300" y="222" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="normal" fill="#64748b">Each of the 16 bytes is replaced on its own, using the same table.</text>
+</svg>
