@@ -17,14 +17,38 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion)
 endif()
 
-# Library target
-add_library(aes STATIC src/aes.c)
-target_include_directories(aes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# Library target: one source file per AES building block (see docs/)
+add_library(aes STATIC
+  src/gf256.c          # Chapter 4: finite field arithmetic
+  src/sub_bytes.c      # Chapter 5: SubBytes
+  src/shift_rows.c     # Chapter 6: ShiftRows
+  src/mix_columns.c    # Chapter 7: MixColumns
+  src/add_round_key.c  # Chapter 8: AddRoundKey
+  src/key_expansion.c  # Chapter 9: key expansion
+  src/aes.c            # Chapters 10-11: cipher and inverse cipher
+)
+target_include_directories(aes
+  PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 
-# Test executable
+# Learning tool: prints the state after every step of every round
+add_executable(aes_trace examples/aes_trace.c)
+target_include_directories(aes_trace PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(aes_trace PRIVATE aes)
+
+# Tests
+enable_testing()
+
+# Whole-block known-answer tests (FIPS-197 Appendix C)
 add_executable(test_aes tests/test_aes.c)
 target_link_libraries(test_aes PRIVATE aes)
-
-# Optional: Add testing with CTest
-enable_testing()
 add_test(NAME aes_tests COMMAND test_aes)
+
+# Tests for each individual step (FIPS-197 Appendices A and B)
+add_executable(test_steps tests/test_steps.c)
+target_include_directories(test_steps PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(test_steps PRIVATE aes)
+add_test(NAME aes_step_tests COMMAND test_steps)
+
+add_test(NAME aes_trace_example COMMAND aes_trace)

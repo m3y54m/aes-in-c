@@ -5,7 +5,9 @@
  * @details This header defines the public interface for AES (Advanced
  * Encryption Standard) encryption and decryption. It supports key sizes of
  * 128, 192, and 256 bits and operates on 16-byte (128-bit) blocks. The
- * implementation is designed for clarity and correctness.
+ * implementation is designed for clarity and correctness, NOT for production
+ * use (it is not hardened against side-channel attacks and only processes a
+ * single block; see docs/12-using-aes-safely.md).
  */
 
 #ifndef AES_H
@@ -45,7 +47,8 @@ typedef enum
 {
     AES_SUCCESS = 0,                    /**< The operation completed successfully. */
     AES_ERROR_UNSUPPORTED_KEY_SIZE,     /**< The provided key size is not supported. */
-    AES_ERROR_MEMORY_ALLOCATION_FAILED, /**< A memory allocation call failed. */
+    AES_ERROR_MEMORY_ALLOCATION_FAILED, /**< Reserved: the library no longer allocates memory. */
+    AES_ERROR_INVALID_ARGUMENT,         /**< A required pointer argument was NULL. */
 } aes_error_t;
 
 /**
@@ -65,8 +68,12 @@ typedef enum
 /**
  * @brief Expands the given AES key into a round key schedule.
  *
+ * @details This is the AES key schedule (FIPS-197 section 5.2). Round key i
+ * occupies bytes [16 * i, 16 * i + 15] of the output.
+ *
  * @param[out] expanded_key A pointer to the buffer where the expanded key will be stored.
- * The size must be sufficient for the chosen key size.
+ * It must hold at least expanded_key_size bytes, and expanded_key_size must be at least
+ * key_size. Use 16 * (Nr + 1): 176, 208 or 240 bytes for 128, 192 or 256-bit keys.
  * @param[in]  key A pointer to the original AES key.
  * @param[in]  key_size The size of the key (use AES_KEY_SIZE_128, AES_KEY_SIZE_192, or AES_KEY_SIZE_256).
  * @param[in]  expanded_key_size The total size of the expanded_key buffer.

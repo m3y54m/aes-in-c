@@ -7,7 +7,7 @@
  * vectors from the FIPS-197 standard.
  */
 
-#include "../include/aes.h"
+#include "aes.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
