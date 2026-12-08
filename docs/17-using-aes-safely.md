@@ -1,48 +1,67 @@
 # Chapter 17: Using AES Safely in the Real World
 
-> **Goals:** understand why "AES" alone doesn't make data secure, learn the basic modes of operation, and know why you should use a vetted library instead of this code for real data.
+> **Goals:** put the pieces of the course together into a checklist for encrypting real data, see what a complete encrypted message looks like, and know what still separates this teaching code from a library you can trust with real secrets.
 
-## AES encrypts exactly one block
+## What the course has built
 
-Everything so far encrypts **one 16-byte block**. Real messages are longer, and real attackers do more than just read ciphertext. To build something secure you also need:
+AES itself, in chapters 1 to 11, encrypts exactly **one 16-byte block**. Chapters 12 to 16 added what a real system needs around it:
 
-1. a **mode of operation** to handle messages of any length,
-2. **authentication**, so tampering is detected,
-3. **unique nonces/IVs**, so the same message never encrypts the same way twice,
-4. an implementation that doesn't **leak the key** through timing or power use,
-5. good **key management**.
+| Problem | Solution | Chapter |
+|---------|----------|---------|
+| Messages are longer than 16 bytes | A **mode of operation**; ECB is the naive one and leaks patterns | [12](12-modes-and-ecb.md) |
+| Equal blocks and equal messages must look different | Chaining and a random **IV** (CBC), or a counter and a **nonce** (CTR) | [13](13-cbc-and-padding.md), [14](14-ctr.md) |
+| Messages aren't a whole number of blocks | **Padding** (CBC), or a stream mode that doesn't need it (CTR) | [13](13-cbc-and-padding.md), [14](14-ctr.md) |
+| Attackers can change ciphertext | **Authenticated encryption**: a tag checked before decrypting (GCM) | [15](15-gcm.md) |
+| Timing and caches can leak the key | **Constant-time code**: no secret branches or table lookups | [16](16-constant-time.md) |
 
-## Modes of operation
+## The checklist
 
-### ECB (Electronic Codebook): don't use it
+1. **Use an AEAD mode**, such as AES-GCM. Never raw ECB, CBC or CTR unless you really know why.
+2. **Never reuse a nonce** with the same key. Prefer a message counter; with random 12-byte GCM nonces, encrypt at most 2³² messages per key.
+3. **Check the tag before using any decrypted data**, and treat every failure the same way: reject the message, without saying why.
+4. **Generate keys with a cryptographically secure random number generator** (`getrandom()` on Linux, `BCryptGenRandom` on Windows, `arc4random_buf()` on the BSDs and macOS), never with `rand()`. To derive a key from a password, use a password-hashing function such as Argon2, scrypt or PBKDF2.
+5. **Keep keys out of memory, logs and source code** when they aren't needed: wipe them (this code's `aes_clear()`), and store long-term keys in a key store or hardware module.
+6. **Use a constant-time implementation**: hardware AES instructions, or a vetted library that has been checked for side channels.
 
-Encrypting every block on its own leaks every repeated block. [Chapter 12](12-modes-and-ecb.md) implements ECB and shows a picture whose outline survives encryption.
+### Example: what a sealed message looks like
 
-### CBC (Cipher Block Chaining)
+Putting rules 1 to 3 together, an encrypted message that's safe to store or send carries everything the receiver needs except the key:
 
-Each block is XORed with the previous ciphertext block, so equal blocks encrypt differently. CBC needs a random IV and **padding**, and careless handling of padding errors has led to real attacks. [Chapter 13](13-cbc-and-padding.md) implements it.
+```
+┌─────────────┬──────────────────────┬────────────────────────┬──────────────┐
+│   header    │  nonce (12 bytes)    │ ciphertext (= length   │ tag          │
+│ (plaintext) │  new for every       │ of the plaintext)      │ (16 bytes)   │
+│             │  message             │                        │              │
+└─────────────┴──────────────────────┴────────────────────────┴──────────────┘
+  authenticated   authenticated         encrypted and            checked first
+  as AAD          through J0            authenticated
+```
 
-### CTR (Counter mode)
+With this project's API that's one call each way (for learning only; see below):
 
-AES encrypts a counter to make a keystream that is XORed with the message: no padding, but a nonce must **never** be reused with the same key. [Chapter 14](14-ctr.md) implements it and shows what a reused nonce gives away.
+```c
+aes_gcm_encrypt(&ctx, nonce, 12, header, header_length, plaintext, ciphertext, length, tag);
 
-### GCM and other AEAD modes: what you should actually use
+if (aes_gcm_decrypt(&ctx, nonce, 12, header, header_length, ciphertext, plaintext, length, tag) != AES_SUCCESS)
+    return reject_message(); // don't look at plaintext, don't say what was wrong
+```
 
-None of the modes above detects **tampering**: an attacker can change `$100` into `$900` without the key. **Authenticated encryption** (AEAD) adds a tag that detects every change. [Chapter 15](15-gcm.md) implements AES-GCM, the most widely used one, and compares it with AES-GCM-SIV, AES-CCM and ChaCha20-Poly1305.
+Nothing in this layout is secret except the key. An attacker can read the header, the nonce and the length, and can change any byte of it, but every change makes the tag check fail.
 
-**Rule of thumb: use an AEAD mode, never raw ECB, CBC or CTR, unless you really know why.**
+## Choosing a key size
 
-## Side-channel attacks
+**AES-128 is secure today**: the best known attacks are only marginally faster than trying all 2¹²⁸ keys ([chapter 10](10-encryption.md#how-many-rounds-are-enough)). **AES-256** costs about 40% more time (14 rounds instead of 10) and offers a larger margin, including against future quantum computers: Grover's algorithm would roughly halve the effective key length, leaving AES-256 with about 128 bits of security. Many standards now ask for AES-256 for long-term secrets.
 
-A cipher can be mathematically perfect and still leak its key through **how** it runs: its timing, its memory accesses, its power use. Table lookups like the S-box in this code are the classic example. [Chapter 16](16-constant-time.md) shows the leak and an implementation without it; real libraries use hardware AES instructions or bitslicing.
+## Why not use this repository for real data?
 
-## Other practical concerns
+Every function in this project is tested against the official test vectors, but correct output is only the first requirement. This code:
 
-- **Keys must be random.** Generate them with a cryptographically secure random number generator (e.g. `getrandom()` on Linux, `BCryptGenRandom` on Windows), never with `rand()`. If you derive keys from passwords, use a password-hashing function such as Argon2, scrypt or PBKDF2.
-- **Don't keep keys around.** This code wipes its expanded key with `secure_zero_memory()`; real libraries go further.
-- **AES-128 vs AES-256.** AES-128 is secure today. AES-256 offers a larger margin, including against future quantum computers (Grover's algorithm roughly halves the effective key length).
+- **leaks through timing by default**: the readable table-based S-box is the default; the constant-time build is slow and has not been checked with dudect or similar tools ([chapter 16](16-constant-time.md));
+- **has an easy-to-misuse API**: nothing stops a caller from reusing a nonce, choosing a predictable CBC IV, or using ECB;
+- **is not audited**: production libraries have been reviewed by experts, fuzzed and attacked for years;
+- **is slow**: it doesn't use hardware AES instructions or carry-less multiplication.
 
-## What to use instead of this repository
+Use one of these instead:
 
 | Library | Notes |
 |---------|-------|
@@ -54,12 +73,14 @@ A cipher can be mathematically perfect and still leak its key through **how** it
 ## Try it yourself
 
 1. Pick one of the libraries above and find its AES-GCM interface. Where does it take the nonce, how long is the tag, and what happens when the tag doesn't match?
+2. Encrypt a message with that library and decrypt it with `aes_gcm_decrypt()` from this project (or the other way round). Both follow SP 800-38D, so they must agree.
+3. Design the nonces for a program that encrypts log records on a device that may lose power at any moment. How do you make sure a nonce is never used twice after a restart?
 
 ## Key takeaways
 
-- AES is a building block, not a complete solution. Use an **authenticated mode** like AES-GCM.
-- Never reuse a nonce with the same key; never use ECB for real data.
-- Table-based implementations like this one can leak keys through timing. Use hardware AES or a vetted library.
+- AES is a building block, not a complete solution. Use an **authenticated mode** like AES-GCM, with a **fresh nonce** for every message.
+- Keys come from a secure random number generator or a password-hashing function, and are wiped when no longer needed.
+- Correct output isn't enough: real implementations must be constant time, hard to misuse and reviewed. Use a vetted library for real data.
 
 ---
 
