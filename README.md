@@ -10,7 +10,7 @@ A small, readable implementation of the **Advanced Encryption Standard (AES)** i
 Every building block of AES lives in its own short source file, has its own chapter, and is tested against the numbers printed in the official standard (FIPS-197). A tracing tool prints the state after every single step, so you can watch AES work.
 
 > [!CAUTION]
-> This code is for **EDUCATION ONLY** and is **NOT SAFE** for protecting real data. It encrypts a single block, has no mode of operation or authentication, and is not hardened against side-channel attacks. See [Chapter 12: Using AES safely](docs/12-using-aes-safely.md) for what to use instead.
+> This code is for **EDUCATION ONLY** and is **NOT SAFE** for protecting real data. It encrypts a single block, has no mode of operation or authentication, and is not hardened against side-channel attacks. See [Chapter 17: Using AES safely](docs/17-using-aes-safely.md) for what to use instead.
 
 ## Start learning
 
@@ -24,7 +24,7 @@ the AES building blocks, alongside static diagrams and worked examples.
 | **I. Foundations** | [1. Cryptography basics](docs/01-cryptography-basics.md)<br>[2. AES at a glance](docs/02-aes-at-a-glance.md)<br>[3. Bytes, words and the state](docs/03-bytes-and-the-state.md)<br>[4. Finite field math](docs/04-finite-field-math.md) |
 | **II. The four round steps** | [5. SubBytes](docs/05-subbytes.md)<br>[6. ShiftRows](docs/06-shiftrows.md)<br>[7. MixColumns](docs/07-mixcolumns.md)<br>[8. AddRoundKey](docs/08-addroundkey.md) |
 | **III. Putting it together** | [9. Key expansion](docs/09-key-expansion.md)<br>[10. Encryption](docs/10-encryption.md)<br>[11. Decryption](docs/11-decryption.md) |
-| **IV. The real world** | [12. Using AES safely](docs/12-using-aes-safely.md)<br>[Glossary and references](docs/glossary.md) |
+| **IV. The real world** | [17. Using AES safely](docs/17-using-aes-safely.md)<br>[Glossary and references](docs/glossary.md) |
 
 ## Progress and roadmap
 

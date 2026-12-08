@@ -60,4 +60,4 @@ surrounding text and SVG diagrams explain the same concepts for readers who
 prefer static content.
 
 These are educational illustrations of a raw block, not a safe way to encrypt
-a real message; see [chapter 12](../docs/12-using-aes-safely.md).
+a real message; see [chapter 17](../docs/17-using-aes-safely.md).

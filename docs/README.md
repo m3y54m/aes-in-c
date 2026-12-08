@@ -3,7 +3,7 @@
 This folder is a small course on the **Advanced Encryption Standard (AES)**. It starts from "what is encryption?" and ends with a complete, working AES implementation in C that you can run, trace and test.
 
 > [!CAUTION]
-> The code in this repository is for **learning only**. Do not use it to protect real data. [Chapter 12](12-using-aes-safely.md) explains why, and what to use instead.
+> The code in this repository is for **learning only**. Do not use it to protect real data. [Chapter 17](17-using-aes-safely.md) explains why, and what to use instead.
 
 ## How the course works
 
@@ -35,7 +35,7 @@ Every chapter covers **one idea** and follows the same pattern:
 | 10 | [Encryption](10-encryption.md) | The complete cipher, round by round | [aes.c](../src/aes.c) |
 | 11 | [Decryption](11-decryption.md) | Running everything backwards | [aes.c](../src/aes.c) |
 | **Part IV: The real world** | | | |
-| 12 | [Using AES safely](12-using-aes-safely.md) | Modes of operation, authentication, side channels | |
+| 17 | [Using AES safely](17-using-aes-safely.md) | Modes of operation, authentication, side channels | |
 | | [Glossary and references](glossary.md) | All the terms in one place, plus further reading | |
 
 > [!TIP]

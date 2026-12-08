@@ -5,7 +5,7 @@
 | Term | Meaning | Chapter |
 |------|---------|---------|
 | **AddRoundKey** | XOR of the state with the current round key. The only step that uses the key. | [8](08-addroundkey.md) |
-| **AEAD** | Authenticated Encryption with Associated Data: encryption plus a tag that detects tampering (e.g. AES-GCM). | [12](12-using-aes-safely.md) |
+| **AEAD** | Authenticated Encryption with Associated Data: encryption plus a tag that detects tampering (e.g. AES-GCM). | [17](17-using-aes-safely.md) |
 | **Affine transformation** | A linear transformation followed by adding a constant. The second half of the S-box construction. | [5](05-subbytes.md) |
 | **Avalanche effect** | Changing one input bit changes about half of the output bits. | [1](01-cryptography-basics.md) |
 | **Block** | The fixed-size unit a block cipher works on. 128 bits (16 bytes) for AES. | [1](01-cryptography-basics.md) |
@@ -15,11 +15,11 @@
 | **Ciphertext** | The encrypted output. | [1](01-cryptography-basics.md) |
 | **Confusion** | Making the relationship between key and ciphertext complex. Provided by SubBytes. | [1](01-cryptography-basics.md) |
 | **Diffusion** | Spreading the influence of each input bit over the whole output. Provided by ShiftRows and MixColumns. | [1](01-cryptography-basics.md) |
-| **ECB, CBC, CTR, GCM** | Modes of operation for encrypting more than one block. | [12](12-using-aes-safely.md) |
+| **ECB, CBC, CTR, GCM** | Modes of operation for encrypting more than one block. | [17](17-using-aes-safely.md) |
 | **Expanded key / key schedule** | All round keys concatenated: 176, 208 or 240 bytes. | [9](09-key-expansion.md) |
 | **FIPS-197** | The official AES standard published by NIST. | [2](02-aes-at-a-glance.md) |
 | **GF(2⁸)** | The finite field with 256 elements used by AES. Addition is XOR, multiplication is polynomial multiplication modulo `x⁸+x⁴+x³+x+1`. | [4](04-finite-field-math.md) |
-| **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [12](12-using-aes-safely.md) |
+| **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [17](17-using-aes-safely.md) |
 | **Key whitening** | XORing key material before the first and after the last operation. | [8](08-addroundkey.md) |
 | **MixColumns** | Multiplication of each column by a fixed matrix in GF(2⁸). | [7](07-mixcolumns.md) |
 | **Nb, Nk, Nr** | Block length in words (4), key length in words (4/6/8), number of rounds (10/12/14). | [2](02-aes-at-a-glance.md) |
@@ -31,7 +31,7 @@
 | **RotWord** | Rotates a 4-byte word one byte to the left. Used in the key expansion. | [9](09-key-expansion.md) |
 | **S-box** | The 256-entry substitution table used by SubBytes and SubWord. | [5](05-subbytes.md) |
 | **ShiftRows** | Rotates row `r` of the state left by `r` positions. | [6](06-shiftrows.md) |
-| **Side-channel attack** | Recovering secrets from timing, power use, cache behaviour, etc., instead of from the math. | [12](12-using-aes-safely.md) |
+| **Side-channel attack** | Recovering secrets from timing, power use, cache behaviour, etc., instead of from the math. | [17](17-using-aes-safely.md) |
 | **SPN** | Substitution-permutation network: the cipher structure AES uses. | [2](02-aes-at-a-glance.md) |
 | **State** | The 4×4 byte grid that AES transforms, filled column by column. | [3](03-bytes-and-the-state.md) |
 | **SubBytes** | Replaces each state byte with its S-box value. | [5](05-subbytes.md) |
@@ -61,4 +61,4 @@ This course grew out of a tutorial previously published on progressive-coding.co
 
 ---
 
-[⬅ Chapter 12: Using AES safely](12-using-aes-safely.md) | [Back to the course overview](README.md)
+[⬅ Chapter 17: Using AES safely](17-using-aes-safely.md) | [Back to the course overview](README.md)

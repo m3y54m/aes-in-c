@@ -7,7 +7,7 @@
  * 128, 192, and 256 bits and operates on 16-byte (128-bit) blocks. The
  * implementation is designed for clarity and correctness, NOT for production
  * use (it is not hardened against side-channel attacks and only processes a
- * single block; see docs/12-using-aes-safely.md).
+ * single block; see docs/17-using-aes-safely.md).
  */
 
 #ifndef AES_H

@@ -1,4 +1,4 @@
-# Chapter 12: Using AES Safely in the Real World
+# Chapter 17: Using AES Safely in the Real World
 
 > **Goals:** understand why "AES" alone doesn't make data secure, learn the basic modes of operation, and know why you should use a vetted library instead of this code for real data.
 

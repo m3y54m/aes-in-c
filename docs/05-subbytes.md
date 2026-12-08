@@ -148,7 +148,7 @@ The cipher itself never calls it; the test `test_sub_bytes()` in [tests/test_ste
 ```
 
 > [!WARNING]
-> **Side channels.** Looking up a secret byte in a table means the memory address depends on secret data. On real CPUs, cache timing can leak which table entries were used, and attacks based on this have recovered AES keys. Production code uses constant-time "bitsliced" implementations or hardware AES instructions instead. See [chapter 12](12-using-aes-safely.md).
+> **Side channels.** Looking up a secret byte in a table means the memory address depends on secret data. On real CPUs, cache timing can leak which table entries were used, and attacks based on this have recovered AES keys. Production code uses constant-time "bitsliced" implementations or hardware AES instructions instead. See [chapter 17](17-using-aes-safely.md).
 
 ## Try it yourself
 
