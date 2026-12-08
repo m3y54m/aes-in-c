@@ -213,10 +213,10 @@ def _charset():
         return set("".join(line.rstrip("\n") for line in f if not line.startswith("#")))
 
 
-CHARSET = _charset() | set("⁰¹²³⁴⁵⁶⁷⁸⁹")  # superscripts are drawn as small digits by rich()
+CHARSET = _charset() | set("⁰¹²³⁴⁵⁶⁷⁸⁹⁻")  # superscripts are drawn as small characters by rich()
 
 
-SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789−")
 
 
 def esc(s):
@@ -233,7 +233,7 @@ def rich(s, size=14, mono=False):
     """
     out, sup = [], ""
     for ch in str(s) + "\0":
-        if ch in "⁰¹²³⁴⁵⁶⁷⁸⁹":
+        if ch in "⁰¹²³⁴⁵⁶⁷⁸⁹⁻":
             sup += ch
             continue
         if sup:
@@ -1157,6 +1157,67 @@ def mode_ctr():
         svg.text(cx, 260, f"C{i + 1}", size=14, weight="bold")
     svg.text(380, 296, "Never reuse a nonce with the same key: the keystream would repeat.", size=13, fill=KEY_STROKE)
     svg.save("mode-ctr.svg")
+
+
+@diagram
+def mode_cbc_decrypt():
+    """Chapter 13: CBC decryption undoes AES, then the XOR with the previous ciphertext block."""
+    svg = Svg(760, 290)
+    svg.text(380, 22, "CBC decryption: decrypt each block, then XOR the previous ciphertext", size=15, weight="bold")
+    svg.rect(30, 174, 70, 36, NEUTRAL_FILL, FAINT)
+    svg.text(65, 192, "IV", size=14, weight="bold")
+    for i in range(3):
+        cx = 220 + i * 220
+        svg.rect(cx - 50, 44, 100, 36, DARK_FILL, MUTED)
+        svg.text(cx, 62, f"C{i + 1}", size=14, weight="bold")
+        svg.line(cx, 80, cx, 104, arrow=True)
+        aes_box(svg, cx, 106, "AES⁻¹")
+        svg.line(cx, 146, cx, 178, arrow=True)
+        svg.xor(cx, 192)
+        if i == 0:
+            svg.line(100, 192, cx - 13, 192, arrow=True)
+        else:
+            prev = cx - 220
+            svg.path(f"M {prev + 50} 62 H {cx - 110} V 192 H {cx - 13}", arrow=True)
+        svg.line(cx, 203, cx, 226, arrow=True)
+        svg.rect(cx - 50, 228, 100, 36, COLS[i][0], COLS[i][1], rx=6)
+        svg.text(cx, 246, f"P{i + 1}", size=14, weight="bold")
+    svg.text(700, 192, "…", size=20)
+    svg.save("mode-cbc-decrypt.svg")
+
+
+@diagram
+def pkcs7_padding():
+    """Chapter 13: PKCS#7 adds 1 to 16 bytes, each holding the number of bytes added."""
+    messages = [b"HELLO", b"Two One Nine Two!", b"YELLOW SUBMARINE"]
+    tile, block_gap, x0 = 24, 12, 190
+    svg = Svg(x0 + 32 * tile + block_gap + 30, 290)
+    svg.text(svg.w / 2, 24, "PKCS#7 padding: add n bytes, each with the value n", size=15, weight="bold")
+    for b in range(2):
+        svg.text(x0 + b * (16 * tile + block_gap) + 8 * tile, 56, f"block {b + 1}", size=12, fill=MUTED)
+    for row, msg in enumerate(messages):
+        n = 16 - len(msg) % 16
+        padded = msg + bytes([n]) * n
+        y = 72 + row * 66
+        svg.text(20, y + tile / 2 - 2, f'"{msg.decode()}"', size=13, anchor="start", mono=True)
+        svg.text(20, y + tile / 2 + 18, f"{len(msg)} bytes + {n} × {n:02x}", size=12, anchor="start", fill=MUTED)
+        for i, byte in enumerate(padded):
+            x = x0 + i * tile + (block_gap if i >= 16 else 0)
+            if i < len(msg):
+                svg.tile(x, y, tile, tile + 6, *COLS[0])
+                svg.text(x + tile / 2, y + (tile + 6) / 2, "␣" if byte == 32 else chr(byte), size=13, mono=True)
+            else:
+                svg.tile(x, y, tile, tile + 6, HI_FILL, HI_STROKE)
+                svg.text(x + tile / 2, y + (tile + 6) / 2, f"{byte:02x}", size=10, mono=True)
+    svg.text(
+        svg.w / 2,
+        272,
+        "Padding is always added, so a full block gets a whole extra block and the last byte always says "
+        "what to remove.",
+        size=12,
+        fill=MUTED,
+    )
+    svg.save("pkcs7-padding.svg")
 
 
 def padlock_image(width=96, height=64):

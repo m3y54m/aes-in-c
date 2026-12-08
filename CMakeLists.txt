@@ -27,6 +27,8 @@ add_library(aes STATIC
   src/key_expansion.c  # Chapter 9: key expansion
   src/aes.c            # Chapters 10-12: cipher, inverse cipher and key context
   src/mode_ecb.c       # Chapter 12: ECB mode
+  src/mode_cbc.c       # Chapter 13: CBC mode
+  src/padding.c        # Chapter 13: PKCS#7 padding
 )
 target_include_directories(aes
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include

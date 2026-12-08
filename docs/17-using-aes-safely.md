@@ -20,15 +20,7 @@ Encrypting every block on its own leaks every repeated block. [Chapter 12](12-mo
 
 ### CBC (Cipher Block Chaining)
 
-Each plaintext block is XORed with the previous ciphertext block before encryption. The first block uses a random **initialisation vector (IV)**:
-
-```
-C1 = AES(K, P1 ⊕ IV)    C2 = AES(K, P2 ⊕ C1)    C3 = AES(K, P3 ⊕ C2) ...
-```
-
-![CBC mode: each plaintext block is XORed with the previous ciphertext block (or the IV) before encryption](images/mode-cbc.svg)
-
-Identical blocks now encrypt differently. CBC needs **padding** (usually PKCS#7) when the message isn't a multiple of 16 bytes, and careless handling of padding errors has led to real attacks ("padding oracle" attacks).
+Each block is XORed with the previous ciphertext block, so equal blocks encrypt differently. CBC needs a random IV and **padding**, and careless handling of padding errors has led to real attacks. [Chapter 13](13-cbc-and-padding.md) implements it.
 
 ### CTR (Counter mode)
 
@@ -103,7 +95,6 @@ These are great exercises **for learning**, built on `aes_encrypt()` from [inclu
 
 1. Implement CTR mode. Verify it against the AES-CTR test vectors in [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), Appendix F.5.
 2. Encrypt two different messages with CTR using the **same** nonce, XOR the ciphertexts, and see the XOR of the plaintexts appear.
-3. Implement CBC with PKCS#7 padding and check it against SP 800-38A Appendix F.2.
 
 ## Key takeaways
 
@@ -113,4 +104,4 @@ These are great exercises **for learning**, built on `aes_encrypt()` from [inclu
 
 ---
 
-[⬅ Chapter 12: The key context and ECB](12-modes-and-ecb.md) | Next: [Glossary and references ➡](glossary.md)
+[⬅ Chapter 13: CBC and padding](13-cbc-and-padding.md) | Next: [Glossary and references ➡](glossary.md)

@@ -138,10 +138,108 @@ static void test_ecb(void)
     aes_clear(&ctx);
 }
 
+/* ============================================================================
+ * Chapter 13: CBC (SP 800-38A F.2.1 and F.2.5) and PKCS#7 padding
+ * ========================================================================= */
+
+static const char* const SP800_38A_IV = "000102030405060708090a0b0c0d0e0f";
+
+static void check_cbc(const char* key_hex, const char* ciphertext_hex)
+{
+    aes_context_t ctx;
+    uint8_t       iv[AES_BLOCK_SIZE];
+    uint8_t       plaintext[MAX_MESSAGE];
+    uint8_t       buffer[MAX_MESSAGE];
+    size_t        len = from_hex(SP800_38A_PLAINTEXT, plaintext, sizeof(plaintext));
+    from_hex(SP800_38A_IV, iv, sizeof(iv));
+    init_hex(&ctx, key_hex);
+
+    CHECK(aes_cbc_encrypt(&ctx, iv, plaintext, buffer, len) == AES_SUCCESS);
+    CHECK(equals_hex(buffer, len, ciphertext_hex));
+    CHECK(aes_cbc_decrypt(&ctx, iv, buffer, buffer, len) == AES_SUCCESS); // in place
+    CHECK(memcmp(buffer, plaintext, len) == 0);
+    aes_clear(&ctx);
+}
+
+static void test_cbc(void)
+{
+    check_cbc(SP800_38A_KEY_128, "7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b2"
+                                 "73bed6b8e3c1743b7116e69e222295163ff1caa1681fac09120eca307586e1a7");
+    check_cbc(SP800_38A_KEY_256, "f58c4c04d6e5f1ba779eabfb5f7bfbd69cfc4e967edb808d679f777bc6702c7d"
+                                 "39f23369a9d9bacfa530e26304231461b2eb05e2c39be9fcda6c19078c6a9d1b");
+
+    // Unlike ECB, equal plaintext blocks give different ciphertext blocks.
+    aes_context_t ctx;
+    uint8_t       iv[AES_BLOCK_SIZE];
+    uint8_t       message[32];
+    uint8_t       ciphertext[32];
+    memcpy(message, "YELLOW SUBMARINEYELLOW SUBMARINE", sizeof(message));
+    from_hex(SP800_38A_IV, iv, sizeof(iv));
+    init_hex(&ctx, SP800_38A_KEY_128);
+    CHECK(aes_cbc_encrypt(&ctx, iv, message, ciphertext, sizeof(ciphertext)) == AES_SUCCESS);
+    CHECK(memcmp(ciphertext, ciphertext + 16, 16) != 0);
+
+    // A changed bit in C1 garbles P1 and flips the same bit of P2.
+    uint8_t decrypted[32];
+    ciphertext[0] ^= 0x01;
+    CHECK(aes_cbc_decrypt(&ctx, iv, ciphertext, decrypted, sizeof(decrypted)) == AES_SUCCESS);
+    CHECK(memcmp(decrypted, message, 16) != 0);
+    CHECK(decrypted[16] == (message[16] ^ 0x01) && memcmp(decrypted + 17, message + 17, 15) == 0);
+
+    CHECK(aes_cbc_encrypt(&ctx, iv, message, ciphertext, 20) == AES_ERROR_INVALID_LENGTH);
+    CHECK(aes_cbc_encrypt(&ctx, NULL, message, ciphertext, 16) == AES_ERROR_INVALID_ARGUMENT);
+    aes_clear(&ctx);
+}
+
+static void test_pkcs7_padding(void)
+{
+    uint8_t buffer[64];
+    size_t  padded   = 0;
+    size_t  unpadded = 0;
+
+    // "HELLO": 5 bytes, so 11 bytes of value 0x0b are added.
+    memcpy(buffer, "HELLO", 5);
+    CHECK(aes_pkcs7_pad(buffer, 5, sizeof(buffer), &padded) == AES_SUCCESS);
+    CHECK(padded == 16 && equals_hex(buffer, 16, "48454c4c4f0b0b0b0b0b0b0b0b0b0b0b"));
+
+    // A message that fills its last block gets a whole extra block of 0x10.
+    memcpy(buffer, "YELLOW SUBMARINE", 16);
+    CHECK(aes_pkcs7_pad(buffer, 16, sizeof(buffer), &padded) == AES_SUCCESS);
+    CHECK(padded == 32 && buffer[16] == 0x10 && buffer[31] == 0x10);
+
+    // Every length from 0 to 33 bytes survives padding and unpadding.
+    for (size_t len = 0; len <= 33; len++)
+    {
+        memset(buffer, 'A', len);
+        CHECK(aes_pkcs7_pad(buffer, len, sizeof(buffer), &padded) == AES_SUCCESS);
+        CHECK(padded % AES_BLOCK_SIZE == 0 && padded > len && padded <= len + AES_BLOCK_SIZE);
+        CHECK(aes_pkcs7_unpad(buffer, padded, &unpadded) == AES_SUCCESS && unpadded == len);
+    }
+
+    // Malformed padding is rejected.
+    memcpy(buffer, "HELLO", 5);
+    CHECK(aes_pkcs7_pad(buffer, 5, sizeof(buffer), &padded) == AES_SUCCESS);
+    buffer[15] = 0x00; // 0 is never a valid padding length
+    CHECK(aes_pkcs7_unpad(buffer, 16, &unpadded) == AES_ERROR_INVALID_PADDING);
+    buffer[15] = 0x11; // more than one block
+    CHECK(aes_pkcs7_unpad(buffer, 16, &unpadded) == AES_ERROR_INVALID_PADDING);
+    buffer[15] = 0x0b;
+    buffer[7]  = 0x0a; // one of the 11 padding bytes is wrong
+    CHECK(aes_pkcs7_unpad(buffer, 16, &unpadded) == AES_ERROR_INVALID_PADDING);
+    CHECK(aes_pkcs7_unpad(buffer, 15, &unpadded) == AES_ERROR_INVALID_LENGTH);
+    CHECK(aes_pkcs7_unpad(buffer, 0, &unpadded) == AES_ERROR_INVALID_LENGTH);
+
+    // The buffer must have room for the padding.
+    CHECK(aes_pkcs7_pad(buffer, 16, 31, &padded) == AES_ERROR_INVALID_LENGTH);
+    CHECK(aes_pkcs7_pad(buffer, 16, 8, &padded) == AES_ERROR_INVALID_LENGTH);
+}
+
 int main(void)
 {
     test_key_context();
     test_ecb();
+    test_cbc();
+    test_pkcs7_padding();
 
     if (failures > 0)
     {

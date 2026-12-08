@@ -11,7 +11,7 @@ The next chapters build the classic modes one by one. Each one fixes a weakness 
 | Chapter | Mode | What it adds |
 |---------|------|--------------|
 | 12 | **ECB** | The obvious approach: encrypt every block on its own. Leaks patterns. |
-| 13 | **CBC** | Chains the blocks together so equal blocks look different. Needs padding. |
+| [13](13-cbc-and-padding.md) | **CBC** | Chains the blocks together so equal blocks look different. Needs padding. |
 | 14 | **CTR** | Turns AES into a stream cipher: no padding, blocks independent again, but safely. |
 | 15 | **GCM** | Adds a tag that detects any change to the ciphertext. This is what you should use. |
 
@@ -74,7 +74,7 @@ The name comes from a **codebook**: for a fixed key, ECB is a giant dictionary t
 aes_error_t aes_ecb_encrypt(const aes_context_t* ctx, const uint8_t* plaintext, uint8_t* ciphertext, size_t length)
 ```
 
-loops over the blocks and calls `aes_encrypt_block()` for each one. ECB can't encrypt part of a block, so a length that isn't a multiple of 16 is rejected with `AES_ERROR_INVALID_LENGTH`. Messages of any length need **padding** first, the topic of chapter 13.
+loops over the blocks and calls `aes_encrypt_block()` for each one. ECB can't encrypt part of a block, so a length that isn't a multiple of 16 is rejected with `AES_ERROR_INVALID_LENGTH`. Messages of any length need **padding** first, the topic of [chapter 13](13-cbc-and-padding.md).
 
 The test `test_ecb()` in [tests/test_modes.c](../tests/test_modes.c) checks the implementation against the ECB examples in NIST [SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), Appendix F.1. The first block of F.1.1 is FIPS-197's own key with a different plaintext:
 
@@ -114,7 +114,7 @@ This is the famous "ECB penguin" (a picture of the Linux mascot that is still re
 
 The weakness has two sides, and the next modes fix both:
 
-1. **Within a message**, equal blocks must not give equal ciphertext. Each block needs something that changes from block to block: the previous ciphertext block in CBC (chapter 13), a counter in CTR (chapter 14).
+1. **Within a message**, equal blocks must not give equal ciphertext. Each block needs something that changes from block to block: the previous ciphertext block in CBC ([chapter 13](13-cbc-and-padding.md)), a counter in CTR (chapter 14).
 2. **Between messages**, encrypting the same message twice must not give the same ciphertext, or an observer learns "this is the same message as yesterday". Every message needs a fresh starting value: an **initialisation vector (IV)** or **nonce**.
 
 ## Try it yourself
@@ -134,4 +134,4 @@ The weakness has two sides, and the next modes fix both:
 
 ---
 
-[⬅ Chapter 11: Decryption](11-decryption.md) | Next: [Chapter 17: Using AES safely ➡](17-using-aes-safely.md)
+[⬅ Chapter 11: Decryption](11-decryption.md) | Next: [Chapter 13: CBC and padding ➡](13-cbc-and-padding.md)

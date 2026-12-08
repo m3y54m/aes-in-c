@@ -11,19 +11,23 @@
 | **Block** | The fixed-size unit a block cipher works on. 128 bits (16 bytes) for AES. | [1](01-cryptography-basics.md) |
 | **Block cipher** | A cipher that encrypts fixed-size blocks. AES is one. | [1](01-cryptography-basics.md) |
 | **Branch number** | The minimum number of non-zero bytes in the input plus output of a linear map. 5 for MixColumns (the maximum). | [7](07-mixcolumns.md) |
+| **CBC** | Cipher Block Chaining mode: each plaintext block is XORed with the previous ciphertext block before encryption. | [13](13-cbc-and-padding.md) |
 | **Byte** | 8 bits; a value from `0x00` to `0xff`. Also an element of GF(2⁸). | [3](03-bytes-and-the-state.md) |
 | **Ciphertext** | The encrypted output. | [1](01-cryptography-basics.md) |
 | **Confusion** | Making the relationship between key and ciphertext complex. Provided by SubBytes. | [1](01-cryptography-basics.md) |
 | **Diffusion** | Spreading the influence of each input bit over the whole output. Provided by ShiftRows and MixColumns. | [1](01-cryptography-basics.md) |
 | **ECB** | Electronic Codebook mode: every block encrypted on its own. Leaks repeated blocks; never use it for real data. | [12](12-modes-and-ecb.md) |
-| **ECB, CBC, CTR, GCM** | Modes of operation for encrypting more than one block. | [12](12-modes-and-ecb.md) |
 | **Expanded key / key schedule** | All round keys concatenated: 176, 208 or 240 bytes. | [9](09-key-expansion.md) |
 | **FIPS-197** | The official AES standard published by NIST. | [2](02-aes-at-a-glance.md) |
 | **GF(2⁸)** | The finite field with 256 elements used by AES. Addition is XOR, multiplication is polynomial multiplication modulo `x⁸+x⁴+x³+x+1`. | [4](04-finite-field-math.md) |
-| **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [17](17-using-aes-safely.md) |
+| **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [13](13-cbc-and-padding.md) |
+| **Key context** | An expanded key kept in memory so many blocks can be encrypted without repeating the key expansion. | [12](12-modes-and-ecb.md) |
 | **Key whitening** | XORing key material before the first and after the last operation. | [8](08-addroundkey.md) |
+| **Mode of operation** | A recipe for using a block cipher on messages of any length: ECB, CBC, CTR, GCM, ... | [12](12-modes-and-ecb.md) |
 | **MixColumns** | Multiplication of each column by a fixed matrix in GF(2⁸). | [7](07-mixcolumns.md) |
 | **Nb, Nk, Nr** | Block length in words (4), key length in words (4/6/8), number of rounds (10/12/14). | [2](02-aes-at-a-glance.md) |
+| **Padding** | Bytes added to a message so it fills a whole number of blocks; PKCS#7 adds n bytes of value n. | [13](13-cbc-and-padding.md) |
+| **Padding oracle** | Anything that tells an attacker whether a modified ciphertext has valid padding; enough to decrypt CBC messages. | [13](13-cbc-and-padding.md) |
 | **Plaintext** | The original, readable data. | [1](01-cryptography-basics.md) |
 | **Rcon** | Round constants `01, 02, 04, ..., 1b, 36` (powers of `{02}`) used in the key expansion. | [9](09-key-expansion.md) |
 | **Rijndael** | The algorithm by Daemen and Rijmen that became AES. | [2](02-aes-at-a-glance.md) |

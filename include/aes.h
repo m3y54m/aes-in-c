@@ -173,6 +173,36 @@ aes_error_t aes_ecb_encrypt(const aes_context_t* ctx, const uint8_t* plaintext, 
 aes_error_t aes_ecb_decrypt(const aes_context_t* ctx, const uint8_t* ciphertext, uint8_t* plaintext, size_t length);
 
 /**
+ * @brief CBC mode: XORs every plaintext block with the previous ciphertext block before encrypting it (chapter 13).
+ * @param[in] iv The 16-byte initialisation vector. Use a new, unpredictable (random) IV for every message.
+ * @param[in] length Must be a multiple of 16 bytes; pad the message first, e.g. with aes_pkcs7_pad().
+ * @return AES_SUCCESS, AES_ERROR_INVALID_ARGUMENT or AES_ERROR_INVALID_LENGTH.
+ */
+aes_error_t aes_cbc_encrypt(const aes_context_t* ctx, const uint8_t iv[AES_BLOCK_SIZE], const uint8_t* plaintext,
+                            uint8_t* ciphertext, size_t length);
+
+/** @brief CBC mode decryption with the IV used for encryption; see aes_cbc_encrypt(). */
+aes_error_t aes_cbc_decrypt(const aes_context_t* ctx, const uint8_t iv[AES_BLOCK_SIZE], const uint8_t* ciphertext,
+                            uint8_t* plaintext, size_t length);
+
+/**
+ * @brief Appends PKCS#7 padding: 1 to 16 bytes, each holding the number of bytes added (chapter 13).
+ * @param[in,out] buffer The message, followed by room for the padding.
+ * @param[in]  length The length of the message.
+ * @param[in]  capacity The size of the buffer: at least length + 16 is always enough.
+ * @param[out] padded_length The new length, a multiple of 16.
+ * @return AES_SUCCESS, AES_ERROR_INVALID_ARGUMENT or AES_ERROR_INVALID_LENGTH (buffer too small).
+ */
+aes_error_t aes_pkcs7_pad(uint8_t* buffer, size_t length, size_t capacity, size_t* padded_length);
+
+/**
+ * @brief Checks and removes PKCS#7 padding. The buffer is not modified; only the length shrinks.
+ * @param[out] unpadded_length The length of the message without its padding.
+ * @return AES_SUCCESS, AES_ERROR_INVALID_ARGUMENT, AES_ERROR_INVALID_LENGTH or AES_ERROR_INVALID_PADDING.
+ */
+aes_error_t aes_pkcs7_unpad(const uint8_t* buffer, size_t length, size_t* unpadded_length);
+
+/**
  * @brief Converts an AES error code to a human-readable string.
  *
  * @param[in] error_code The error code to convert.

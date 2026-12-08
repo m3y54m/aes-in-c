@@ -6,6 +6,7 @@
  * using the course's key "Thats my Kung Fu":
  *
  *   aes_modes ecb    equal plaintext blocks give equal ciphertext blocks
+ *   aes_modes cbc    CBC hides equal blocks, PKCS#7 padding, and what one changed bit does
  *
  * Run without arguments to see every demonstration.
  */
@@ -49,6 +50,55 @@ static int demo_ecb(const aes_context_t* ctx)
     return 0;
 }
 
+/** The IV used by the demonstrations. A real program uses a new random IV for every message. */
+static const uint8_t DEMO_IV[16] = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+                                    0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f};
+
+static int demo_cbc(const aes_context_t* ctx)
+{
+    const char* repeated = "YELLOW SUBMARINEYELLOW SUBMARINE";
+    uint8_t     ciphertext[48];
+    uint8_t     decrypted[48];
+
+    printf("CBC: every block is mixed with the previous ciphertext block (chapter 13)\n");
+    if (aes_cbc_encrypt(ctx, DEMO_IV, (const uint8_t*)repeated, ciphertext, 32) != AES_SUCCESS)
+        return 1;
+    print_text_blocks("plaintext:", (const uint8_t*)repeated, 32);
+    print_hex("block 1:", ciphertext, 16);
+    print_hex("block 2:", ciphertext + 16, 16);
+    printf("  -> equal plaintext blocks give equal ciphertext blocks: %s\n\n",
+           memcmp(ciphertext, ciphertext + 16, 16) == 0 ? "yes" : "no");
+
+    // Padding: "Two One Nine Two!" is 17 bytes, one more than a block.
+    uint8_t padded[48]      = "Two One Nine Two!"; // the rest of the buffer is room for padding
+    size_t  length          = strlen((const char*)padded);
+    size_t  padded_length   = 0;
+    size_t  unpadded_length = 0;
+    if (aes_pkcs7_pad(padded, length, sizeof(padded), &padded_length) != AES_SUCCESS)
+        return 1;
+    printf("PKCS#7 padding: %zu bytes become %zu bytes\n", length, padded_length);
+    print_hex("padded:", padded, padded_length);
+    if (aes_cbc_encrypt(ctx, DEMO_IV, padded, ciphertext, padded_length) != AES_SUCCESS ||
+        aes_cbc_decrypt(ctx, DEMO_IV, ciphertext, decrypted, padded_length) != AES_SUCCESS ||
+        aes_pkcs7_unpad(decrypted, padded_length, &unpadded_length) != AES_SUCCESS)
+        return 1;
+    print_hex("ciphertext:", ciphertext, padded_length);
+    printf("  -> decrypted and unpadded: \"%.*s\"\n\n", (int)unpadded_length, (const char*)decrypted);
+
+    // What one changed ciphertext bit does: the attacker flips bit 3 of byte 10 of C1.
+    const char* payment = "Pay to: Bob HallAmount:  $100.00";
+    if (aes_cbc_encrypt(ctx, DEMO_IV, (const uint8_t*)payment, ciphertext, 32) != AES_SUCCESS)
+        return 1;
+    ciphertext[10] ^= 0x08; // '1' = 0x31 and '9' = 0x39 differ only in this bit
+    if (aes_cbc_decrypt(ctx, DEMO_IV, ciphertext, decrypted, 32) != AES_SUCCESS)
+        return 1;
+    printf("Flipping one bit of the first ciphertext block:\n");
+    print_text_blocks("sent:", (const uint8_t*)payment, 32);
+    print_text_blocks("received:", decrypted, 32);
+    printf("  -> block 1 is garbled, and block 2 changed exactly where the attacker wanted\n\n");
+    return 0;
+}
+
 struct demo
 {
     const char* name;
@@ -57,6 +107,7 @@ struct demo
 
 static const struct demo DEMOS[] = {
     {"ecb", demo_ecb},
+    {"cbc", demo_cbc},
 };
 
 int main(int argc, char* argv[])
