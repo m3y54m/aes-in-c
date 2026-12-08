@@ -234,12 +234,77 @@ static void test_pkcs7_padding(void)
     CHECK(aes_pkcs7_pad(buffer, 16, 8, &padded) == AES_ERROR_INVALID_LENGTH);
 }
 
+/* ============================================================================
+ * Chapter 14: CTR (SP 800-38A F.5.1 and F.5.5)
+ * ========================================================================= */
+
+static const char* const SP800_38A_COUNTER = "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff";
+
+static void check_ctr(const char* key_hex, const char* ciphertext_hex)
+{
+    aes_context_t ctx;
+    uint8_t       counter[AES_BLOCK_SIZE];
+    uint8_t       plaintext[MAX_MESSAGE];
+    uint8_t       buffer[MAX_MESSAGE];
+    size_t        len = from_hex(SP800_38A_PLAINTEXT, plaintext, sizeof(plaintext));
+    from_hex(SP800_38A_COUNTER, counter, sizeof(counter));
+    init_hex(&ctx, key_hex);
+
+    CHECK(aes_ctr_crypt(&ctx, counter, plaintext, buffer, len) == AES_SUCCESS);
+    CHECK(equals_hex(buffer, len, ciphertext_hex));
+    CHECK(aes_ctr_crypt(&ctx, counter, buffer, buffer, len) == AES_SUCCESS); // decrypting is the same operation
+    CHECK(memcmp(buffer, plaintext, len) == 0);
+
+    // No padding: any length works, and a shorter message is a prefix of the longer one.
+    uint8_t ciphertext[MAX_MESSAGE];
+    CHECK(aes_ctr_crypt(&ctx, counter, plaintext, ciphertext, len) == AES_SUCCESS);
+    CHECK(aes_ctr_crypt(&ctx, counter, plaintext, buffer, 37) == AES_SUCCESS);
+    CHECK(memcmp(buffer, ciphertext, 37) == 0);
+    aes_clear(&ctx);
+}
+
+static void test_ctr(void)
+{
+    check_ctr(SP800_38A_KEY_128, "874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff"
+                                 "5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee");
+    check_ctr(SP800_38A_KEY_256, "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c5"
+                                 "2b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6");
+
+    aes_context_t ctx;
+    init_hex(&ctx, SP800_38A_KEY_128);
+
+    // The counter is one 128-bit number: ff...ff + 1 wraps around to 00...00.
+    uint8_t all_ones[AES_BLOCK_SIZE];
+    uint8_t zeros[2 * AES_BLOCK_SIZE] = {0};
+    uint8_t keystream[2 * AES_BLOCK_SIZE];
+    uint8_t expected[AES_BLOCK_SIZE];
+    memset(all_ones, 0xff, sizeof(all_ones));
+    CHECK(aes_ctr_crypt(&ctx, all_ones, zeros, keystream, sizeof(keystream)) == AES_SUCCESS);
+    CHECK(aes_encrypt_block(&ctx, zeros, expected) == AES_SUCCESS);
+    CHECK(memcmp(keystream + AES_BLOCK_SIZE, expected, AES_BLOCK_SIZE) == 0);
+
+    // Reusing a counter: the XOR of two ciphertexts is the XOR of the two plaintexts.
+    const uint8_t* p1 = (const uint8_t*)"attack at dawn!!";
+    const uint8_t* p2 = (const uint8_t*)"retreat at noon!";
+    uint8_t        c1[AES_BLOCK_SIZE];
+    uint8_t        c2[AES_BLOCK_SIZE];
+    CHECK(aes_ctr_crypt(&ctx, zeros, p1, c1, sizeof(c1)) == AES_SUCCESS);
+    CHECK(aes_ctr_crypt(&ctx, zeros, p2, c2, sizeof(c2)) == AES_SUCCESS);
+    for (size_t i = 0; i < AES_BLOCK_SIZE; i++)
+        CHECK((c1[i] ^ c2[i]) == (p1[i] ^ p2[i]));
+
+    CHECK(aes_ctr_crypt(&ctx, NULL, p1, c1, sizeof(c1)) == AES_ERROR_INVALID_ARGUMENT);
+    CHECK(aes_ctr_crypt(&ctx, zeros, NULL, NULL, 0) == AES_SUCCESS);
+    aes_clear(&ctx);
+}
+
 int main(void)
 {
     test_key_context();
     test_ecb();
     test_cbc();
     test_pkcs7_padding();
+    test_ctr();
 
     if (failures > 0)
     {

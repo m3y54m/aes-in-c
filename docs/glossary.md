@@ -15,12 +15,14 @@
 | **Byte** | 8 bits; a value from `0x00` to `0xff`. Also an element of GF(2⁸). | [3](03-bytes-and-the-state.md) |
 | **Ciphertext** | The encrypted output. | [1](01-cryptography-basics.md) |
 | **Confusion** | Making the relationship between key and ciphertext complex. Provided by SubBytes. | [1](01-cryptography-basics.md) |
+| **CTR** | Counter mode: AES encrypts a counter to make a keystream that is XORed with the message. | [14](14-ctr.md) |
 | **Diffusion** | Spreading the influence of each input bit over the whole output. Provided by ShiftRows and MixColumns. | [1](01-cryptography-basics.md) |
 | **ECB** | Electronic Codebook mode: every block encrypted on its own. Leaks repeated blocks; never use it for real data. | [12](12-modes-and-ecb.md) |
 | **Expanded key / key schedule** | All round keys concatenated: 176, 208 or 240 bytes. | [9](09-key-expansion.md) |
 | **FIPS-197** | The official AES standard published by NIST. | [2](02-aes-at-a-glance.md) |
 | **GF(2⁸)** | The finite field with 256 elements used by AES. Addition is XOR, multiplication is polynomial multiplication modulo `x⁸+x⁴+x³+x+1`. | [4](04-finite-field-math.md) |
-| **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [13](13-cbc-and-padding.md) |
+| **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [13](13-cbc-and-padding.md), [14](14-ctr.md) |
+| **Keystream** | Pseudo-random bytes that a stream cipher (or CTR mode) XORs with the message. | [14](14-ctr.md) |
 | **Key context** | An expanded key kept in memory so many blocks can be encrypted without repeating the key expansion. | [12](12-modes-and-ecb.md) |
 | **Key whitening** | XORing key material before the first and after the last operation. | [8](08-addroundkey.md) |
 | **Mode of operation** | A recipe for using a block cipher on messages of any length: ECB, CBC, CTR, GCM, ... | [12](12-modes-and-ecb.md) |

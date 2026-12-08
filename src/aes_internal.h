@@ -116,4 +116,17 @@ void rot_word(uint8_t word[AES_WORD_SIZE]);
 /** @brief SubWord: applies the S-box to each of the four bytes of a word. */
 void sub_word(uint8_t word[AES_WORD_SIZE]);
 
+/* ============================================================================
+ * Chapters 14 and 15: the keystream of CTR mode, shared with GCM
+ * ========================================================================= */
+
+/**
+ * @brief XORs `length` bytes of keystream AES(K, counter), AES(K, counter + 1), ... into the input.
+ * @param[in,out] counter The first counter block; on return, the next unused one.
+ * @param[in] counter_width How many of the last bytes count up: 16 for CTR, 4 for GCM.
+ * @details The context must be initialised. input and output may be the same buffer.
+ */
+void ctr_xor_keystream(const aes_context_t* ctx, uint8_t counter[AES_BLOCK_SIZE], size_t counter_width,
+                       const uint8_t* input, uint8_t* output, size_t length);
+
 #endif // AES_INTERNAL_H

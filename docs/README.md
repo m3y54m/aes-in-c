@@ -37,6 +37,7 @@ Every chapter covers **one idea** and follows the same pattern:
 | **Part IV: Modes of operation** | | | |
 | 12 | [The key context and ECB](12-modes-and-ecb.md) | Expanding the key once; encrypting every block on its own, and why that leaks | [aes.c](../src/aes.c), [mode_ecb.c](../src/mode_ecb.c) |
 | 13 | [CBC and padding](13-cbc-and-padding.md) | Chaining blocks together, IVs, padding, and padding oracle attacks | [mode_cbc.c](../src/mode_cbc.c), [padding.c](../src/padding.c) |
+| 14 | [CTR mode](14-ctr.md) | AES as a stream cipher; why a nonce must never repeat | [mode_ctr.c](../src/mode_ctr.c) |
 | **Part V: The real world** | | | |
 | 17 | [Using AES safely](17-using-aes-safely.md) | Modes of operation, authentication, side channels | |
 | | [Glossary and references](glossary.md) | All the terms in one place, plus further reading | |

@@ -183,4 +183,4 @@ At most 256 queries per byte reveal the whole message. Variants of this attack b
 
 ---
 
-[⬅ Chapter 12: The key context and ECB](12-modes-and-ecb.md) | Next: [Chapter 17: Using AES safely ➡](17-using-aes-safely.md)
+[⬅ Chapter 12: The key context and ECB](12-modes-and-ecb.md) | Next: [Chapter 14: CTR mode ➡](14-ctr.md)

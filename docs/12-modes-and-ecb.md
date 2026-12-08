@@ -12,7 +12,7 @@ The next chapters build the classic modes one by one. Each one fixes a weakness 
 |---------|------|--------------|
 | 12 | **ECB** | The obvious approach: encrypt every block on its own. Leaks patterns. |
 | [13](13-cbc-and-padding.md) | **CBC** | Chains the blocks together so equal blocks look different. Needs padding. |
-| 14 | **CTR** | Turns AES into a stream cipher: no padding, blocks independent again, but safely. |
+| [14](14-ctr.md) | **CTR** | Turns AES into a stream cipher: no padding, blocks independent again, but safely. |
 | 15 | **GCM** | Adds a tag that detects any change to the ciphertext. This is what you should use. |
 
 ## Expanding the key once: the key context
@@ -114,7 +114,7 @@ This is the famous "ECB penguin" (a picture of the Linux mascot that is still re
 
 The weakness has two sides, and the next modes fix both:
 
-1. **Within a message**, equal blocks must not give equal ciphertext. Each block needs something that changes from block to block: the previous ciphertext block in CBC ([chapter 13](13-cbc-and-padding.md)), a counter in CTR (chapter 14).
+1. **Within a message**, equal blocks must not give equal ciphertext. Each block needs something that changes from block to block: the previous ciphertext block in CBC ([chapter 13](13-cbc-and-padding.md)), a counter in CTR ([chapter 14](14-ctr.md)).
 2. **Between messages**, encrypting the same message twice must not give the same ciphertext, or an observer learns "this is the same message as yesterday". Every message needs a fresh starting value: an **initialisation vector (IV)** or **nonce**.
 
 ## Try it yourself

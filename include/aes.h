@@ -203,6 +203,19 @@ aes_error_t aes_pkcs7_pad(uint8_t* buffer, size_t length, size_t capacity, size_
 aes_error_t aes_pkcs7_unpad(const uint8_t* buffer, size_t length, size_t* unpadded_length);
 
 /**
+ * @brief CTR mode: XORs the message with the keystream AES(K, counter), AES(K, counter + 1), ... (chapter 14).
+ *
+ * @details Encryption and decryption are the same operation. Any length works; no padding is needed.
+ * The counter block is read as one 128-bit big-endian number. A common layout is an 8-byte nonce
+ * followed by an 8-byte block counter starting at zero.
+ *
+ * @param[in] initial_counter The first counter block. NEVER use the same counter blocks twice with one key.
+ * @return AES_SUCCESS or AES_ERROR_INVALID_ARGUMENT.
+ */
+aes_error_t aes_ctr_crypt(const aes_context_t* ctx, const uint8_t initial_counter[AES_BLOCK_SIZE], const uint8_t* input,
+                          uint8_t* output, size_t length);
+
+/**
  * @brief Converts an AES error code to a human-readable string.
  *
  * @param[in] error_code The error code to convert.

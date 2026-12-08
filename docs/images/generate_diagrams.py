@@ -1220,6 +1220,38 @@ def pkcs7_padding():
     svg.save("pkcs7-padding.svg")
 
 
+@diagram
+def ctr_counter_block():
+    """Chapter 14: a counter block is a nonce followed by a block counter."""
+    nonce = bytes.fromhex("cafebabefacedbad")
+    tile, x0 = 34, 150
+    svg = Svg(x0 + 16 * tile + 40, 318)
+    svg.text(svg.w / 2, 24, "Counter blocks: the nonce stays, the block counter goes up by one", size=15, weight="bold")
+    svg.text(x0 + 4 * tile, 54, "nonce: new for every message", size=12, fill=COLS[0][1], weight="bold")
+    svg.text(x0 + 12 * tile, 54, "block counter: 0, 1, 2, ...", size=12, fill=HI_STROKE, weight="bold")
+    rows = [(0, "block 1"), (1, "block 2"), (2, "block 3"), (255, "block 256"), (256, "block 257")]
+    for r, (count, label) in enumerate(rows):
+        y = 70 + r * 40 + (18 if r >= 3 else 0)  # a gap where blocks 4 to 255 are left out
+        svg.text(x0 - 16, y + 16, label, size=12, anchor="end", fill=MUTED)
+        block = nonce + count.to_bytes(8, "big")
+        previous = nonce + (count - 1).to_bytes(8, "big") if count else block
+        for i, byte in enumerate(block):
+            changed = i >= 8 and byte != previous[i]
+            fill = COLS[0][0] if i < 8 else (HI_FILL if changed else SOFT_HI_FILL)
+            svg.tile(i * tile + x0, y, tile, 32, fill, STROKES[fill])
+            svg.text(i * tile + x0 + tile / 2, y + 16, f"{byte:02x}", size=13, mono=True)
+        if r == 2:
+            svg.text(x0 - 16, y + 46, "…", size=14, anchor="end", fill=MUTED)
+    svg.text(
+        svg.w / 2,
+        302,
+        "Each counter block is encrypted once to give 16 bytes of keystream; no two may ever repeat under one key.",
+        size=12,
+        fill=MUTED,
+    )
+    svg.save("ctr-counter-block.svg")
+
+
 def padlock_image(width=96, height=64):
     """A simple padlock: one byte per pixel, 0xe0 for the background and 0x30 for the lock."""
     bg, ink = 0xE0, 0x30

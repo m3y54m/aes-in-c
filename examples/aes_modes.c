@@ -7,6 +7,7 @@
  *
  *   aes_modes ecb    equal plaintext blocks give equal ciphertext blocks
  *   aes_modes cbc    CBC hides equal blocks, PKCS#7 padding, and what one changed bit does
+ *   aes_modes ctr    no padding, why a nonce must never repeat, and flipping bits
  *
  * Run without arguments to see every demonstration.
  */
@@ -19,7 +20,7 @@ static const uint8_t KEY[16] = {'T', 'h', 'a', 't', 's', ' ', 'm', 'y', ' ', 'K'
 
 static void print_hex(const char* label, const uint8_t* data, size_t len)
 {
-    printf("  %-14s", label);
+    printf("  %-16s", label);
     for (size_t i = 0; i < len; i++)
         printf("%02x%s", data[i], (i % 16 == 15 && i + 1 < len) ? " " : "");
     printf("\n");
@@ -28,7 +29,7 @@ static void print_hex(const char* label, const uint8_t* data, size_t len)
 /** @brief Prints a message as 16-character blocks, e.g. "YELLOW SUBMARINE". */
 static void print_text_blocks(const char* label, const uint8_t* data, size_t len)
 {
-    printf("  %-14s", label);
+    printf("  %-16s", label);
     for (size_t i = 0; i < len; i++)
         printf("%s%c", (i % 16 == 0 && i > 0) ? " | " : "", (data[i] >= 32 && data[i] < 127) ? data[i] : '.');
     printf("\n");
@@ -99,6 +100,66 @@ static int demo_cbc(const aes_context_t* ctx)
     return 0;
 }
 
+/** @brief XORs two byte strings: out = a XOR b. */
+static void xor_bytes(const uint8_t* a, const uint8_t* b, uint8_t* out, size_t len)
+{
+    for (size_t i = 0; i < len; i++)
+        out[i] = a[i] ^ b[i];
+}
+
+static int demo_ctr(const aes_context_t* ctx)
+{
+    // Counter block = 8-byte nonce followed by an 8-byte block counter starting at 0.
+    const uint8_t counter[16] = {0xca, 0xfe, 0xba, 0xbe, 0xfa, 0xce, 0xdb, 0xad, 0, 0, 0, 0, 0, 0, 0, 0};
+
+    printf("CTR: AES encrypts a counter, and the result is XORed with the message (chapter 14)\n");
+    print_hex("counter block:", counter, 16);
+
+    const char* short_message = "Attack at dawn!";
+    uint8_t     ciphertext[32];
+    uint8_t     decrypted[32];
+    size_t      length = strlen(short_message);
+    if (aes_ctr_crypt(ctx, counter, (const uint8_t*)short_message, ciphertext, length) != AES_SUCCESS ||
+        aes_ctr_crypt(ctx, counter, ciphertext, decrypted, length) != AES_SUCCESS)
+        return 1;
+    print_text_blocks("plaintext:", (const uint8_t*)short_message, length);
+    print_hex("ciphertext:", ciphertext, length);
+    printf("  -> %zu bytes in, %zu bytes out: no padding. Decrypted: \"%.*s\"\n\n", length, length, (int)length,
+           (const char*)decrypted);
+
+    // Reusing the counter block for a second message.
+    const uint8_t* known  = (const uint8_t*)"PAY BOB $100.00.";
+    const uint8_t* secret = (const uint8_t*)"The code is 4711";
+    uint8_t        c1[16];
+    uint8_t        c2[16];
+    uint8_t        mixed[16];
+    uint8_t        recovered[16];
+    if (aes_ctr_crypt(ctx, counter, known, c1, 16) != AES_SUCCESS ||
+        aes_ctr_crypt(ctx, counter, secret, c2, 16) != AES_SUCCESS)
+        return 1;
+    xor_bytes(c1, c2, mixed, 16);
+    xor_bytes(mixed, known, recovered, 16);
+    printf("Two messages encrypted with the SAME counter block:\n");
+    print_hex("C1:", c1, 16);
+    print_hex("C2:", c2, 16);
+    print_hex("C1 xor C2:", mixed, 16);
+    print_text_blocks("C1^C2^P1 = P2:", recovered, 16);
+    printf("  -> the keystream cancels out: whoever knows P1 reads P2 without the key\n\n");
+
+    // Flipping bits: the same bit flips in the plaintext, and nothing else changes.
+    const char* payment = "Pay to: Bob HallAmount:  $100.00";
+    if (aes_ctr_crypt(ctx, counter, (const uint8_t*)payment, ciphertext, 32) != AES_SUCCESS)
+        return 1;
+    ciphertext[26] ^= 0x08; // '1' = 0x31 and '9' = 0x39 differ only in this bit
+    if (aes_ctr_crypt(ctx, counter, ciphertext, decrypted, 32) != AES_SUCCESS)
+        return 1;
+    printf("Flipping one ciphertext bit:\n");
+    print_text_blocks("sent:", (const uint8_t*)payment, 32);
+    print_text_blocks("received:", decrypted, 32);
+    printf("  -> unlike CBC, nothing is garbled: the change is invisible\n\n");
+    return 0;
+}
+
 struct demo
 {
     const char* name;
@@ -108,6 +169,7 @@ struct demo
 static const struct demo DEMOS[] = {
     {"ecb", demo_ecb},
     {"cbc", demo_cbc},
+    {"ctr", demo_ctr},
 };
 
 int main(int argc, char* argv[])

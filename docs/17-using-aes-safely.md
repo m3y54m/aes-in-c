@@ -24,18 +24,7 @@ Each block is XORed with the previous ciphertext block, so equal blocks encrypt 
 
 ### CTR (Counter mode)
 
-Encrypt a counter to produce a stream of pseudo-random bytes (a **keystream**) and XOR it with the message:
-
-```
-keystream block i = AES(K, nonce || i)
-C_i = P_i ⊕ keystream block i
-```
-
-![CTR mode: AES encrypts nonce and counter to produce a keystream that is XORed with the plaintext](images/mode-ctr.svg)
-
-CTR turns AES into a stream cipher: no padding, blocks can be processed in parallel, and decryption uses AES *encryption* too. Its one absolute rule: **never reuse a nonce with the same key**. If you do, `C ⊕ C' = P ⊕ P'` and the security collapses.
-
-> 💡 **Everyday picture: one stencil, two messages.** The keystream is like a random-noise transparency laid over the message. One message under the noise is unreadable. But if you lay the *same* transparency over two messages and an attacker gets both, they can line them up so the noise cancels out, leaving the two messages superimposed. If they know or guess one message (say, a standard e-mail header), the other one falls out: `P' = C ⊕ C' ⊕ P`.
+AES encrypts a counter to make a keystream that is XORed with the message: no padding, but a nonce must **never** be reused with the same key. [Chapter 14](14-ctr.md) implements it and shows what a reused nonce gives away.
 
 ### GCM and other AEAD modes: what you should actually use
 
@@ -91,10 +80,7 @@ Defences include **hardware AES instructions** (AES-NI on x86, ARMv8 Crypto Exte
 
 ## Try it yourself
 
-These are great exercises **for learning**, built on `aes_encrypt()` from [include/aes.h](../include/aes.h):
-
-1. Implement CTR mode. Verify it against the AES-CTR test vectors in [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), Appendix F.5.
-2. Encrypt two different messages with CTR using the **same** nonce, XOR the ciphertexts, and see the XOR of the plaintexts appear.
+1. Pick one of the libraries above and find its AES-GCM interface. Where does it take the nonce, how long is the tag, and what happens when the tag doesn't match?
 
 ## Key takeaways
 
@@ -104,4 +90,4 @@ These are great exercises **for learning**, built on `aes_encrypt()` from [inclu
 
 ---
 
-[⬅ Chapter 13: CBC and padding](13-cbc-and-padding.md) | Next: [Glossary and references ➡](glossary.md)
+[⬅ Chapter 14: CTR mode](14-ctr.md) | Next: [Glossary and references ➡](glossary.md)

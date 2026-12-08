@@ -24,7 +24,7 @@ the AES building blocks, alongside static diagrams and worked examples.
 | **I. Foundations** | [1. Cryptography basics](docs/01-cryptography-basics.md)<br>[2. AES at a glance](docs/02-aes-at-a-glance.md)<br>[3. Bytes, words and the state](docs/03-bytes-and-the-state.md)<br>[4. Finite field math](docs/04-finite-field-math.md) |
 | **II. The four round steps** | [5. SubBytes](docs/05-subbytes.md)<br>[6. ShiftRows](docs/06-shiftrows.md)<br>[7. MixColumns](docs/07-mixcolumns.md)<br>[8. AddRoundKey](docs/08-addroundkey.md) |
 | **III. Putting it together** | [9. Key expansion](docs/09-key-expansion.md)<br>[10. Encryption](docs/10-encryption.md)<br>[11. Decryption](docs/11-decryption.md) |
-| **IV. Modes of operation** | [12. The key context and ECB](docs/12-modes-and-ecb.md)<br>[13. CBC and padding](docs/13-cbc-and-padding.md) |
+| **IV. Modes of operation** | [12. The key context and ECB](docs/12-modes-and-ecb.md)<br>[13. CBC and padding](docs/13-cbc-and-padding.md)<br>[14. CTR mode](docs/14-ctr.md) |
 | **V. The real world** | [17. Using AES safely](docs/17-using-aes-safely.md)<br>[Glossary and references](docs/glossary.md) |
 
 ## Progress and roadmap
@@ -47,10 +47,10 @@ The AES building blocks, in the order the course covers them. Each step has its 
 - [x] Key context: expand the key once and reuse it for every block of a message ([chapter 12](docs/12-modes-and-ecb.md))
 - [x] ECB mode: the naive approach, and why it leaks patterns ([chapter 12](docs/12-modes-and-ecb.md))
 - [x] CBC mode: chaining blocks together, and padding messages that are not a whole number of blocks ([chapter 13](docs/13-cbc-and-padding.md))
+- [x] CTR mode: turning AES into a stream cipher, so messages of any length need no padding ([chapter 14](docs/14-ctr.md))
 
 ### Remaining: modes of operation and hardening
 
-- [ ] CTR mode: turning AES into a stream cipher, so messages of any length need no padding
 - [ ] GCM: CTR mode plus GHASH authentication in GF(2¹²⁸), so tampering is detected
 - [ ] Constant-time S-box: no table lookups, so the key cannot leak through cache timing
 

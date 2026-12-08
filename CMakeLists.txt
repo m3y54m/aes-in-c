@@ -29,6 +29,7 @@ add_library(aes STATIC
   src/mode_ecb.c       # Chapter 12: ECB mode
   src/mode_cbc.c       # Chapter 13: CBC mode
   src/padding.c        # Chapter 13: PKCS#7 padding
+  src/mode_ctr.c       # Chapter 14: CTR mode
 )
 target_include_directories(aes
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
