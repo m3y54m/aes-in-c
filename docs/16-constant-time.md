@@ -141,7 +141,7 @@ So the readable code *happens* to be branch-free with these optimising compilers
 
 ## What real implementations do
 
-- **Hardware AES instructions** (AES-NI on x86, the ARMv8 Cryptography Extensions) perform a whole AES round in one instruction, in constant time and very fast. Libraries use them whenever the CPU has them.
+- **Hardware AES instructions** (AES-NI on x86, the ARMv8 Cryptography Extensions) perform AES round operations in hardware, very fast, and are designed to avoid the secret-dependent timing leaks of software table lookups. They still do not protect against physical side channels such as power analysis or fault attacks.
 - **Bitslicing** (Käsper and Schwabe, 2009) rewrites AES as logic operations on many blocks at once, with no tables at all. It's fast and constant time on CPUs without AES instructions.
 - **Masking** splits every secret value into random shares that are processed separately, to defend against **power analysis** and electromagnetic leaks on smart cards and microcontrollers, where the attacker can measure the chip directly. Constant-time code alone doesn't stop those.
 

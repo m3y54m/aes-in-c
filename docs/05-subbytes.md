@@ -10,9 +10,9 @@ Look at the other three steps:
 - **MixColumns** is a matrix multiplication over GF(2⁸). That is linear over bits too, but it is multiplication and XOR, not "just XORs".
 - **AddRoundKey** is an XOR with the round key. It is **affine**, not linear: `f(a ⊕ b) = f(a) ⊕ f(b)` fails unless that round key is zero.
 
-ShiftRows and MixColumns are linear, and AddRoundKey only adds a constant. Together they are an affine system: still a set of linear equations once the unknown key bits are moved to one side. If AES consisted only of these, an attacker with a handful of plaintext/ciphertext pairs could solve it with Gaussian elimination, in milliseconds.
+ShiftRows and MixColumns are linear, and AddRoundKey only adds a constant. Together they are an affine system: for fixed round keys, if the round transformations were only these three, the whole block cipher would collapse into a set of linear equations that an attacker with a handful of plaintext/ciphertext pairs could solve with Gaussian elimination.
 
-**SubBytes is the only step that is not affine.** It provides the *confusion* from [chapter 1](01-cryptography-basics.md), and without it AES would be trivially broken.
+**Within the AES round function, SubBytes is the only step that is not affine.** It provides the *confusion* from [chapter 1](01-cryptography-basics.md), and without it the round function would lack the non-linearity AES needs. (The key expansion in [chapter 9](09-key-expansion.md) also uses the S-box through `SubWord`, adding non-linearity between the original key and the round keys.)
 
 ### Example: what "linear" means, and how to test it
 
@@ -32,7 +32,7 @@ S(01) = 7c          S(02) = 77          S(01 ⊕ 02) = S(03) = 7b
                                         S(01) ⊕ S(02) = 7c ⊕ 77 = 0b            not equal: non-linear
 ```
 
-Knowing `S(01)` and `S(02)` tells you nothing useful about `S(03)`. That's the "no shortcuts" property the cipher needs.
+Knowing `S(01)` and `S(02)` does not let you derive `S(03)` using the linearity rule. That's the "no shortcuts" property the cipher needs.
 
 > 💡 **Everyday picture: the newspaper cryptogram.** In a newspaper puzzle every letter is replaced by another letter (`A→Q`, `B→X`, ...). SubBytes is the same idea with an alphabet of 256 "letters" (all byte values). Two big differences: the AES substitution table is **public** (the secrecy comes from the round keys mixed in between), and it is carefully designed so that it has no patterns, unlike a random puzzle alphabet.
 
@@ -97,7 +97,7 @@ The table says `S-box[0x53] = 0xed`. ✔
 
 Notice how small input changes cause big output changes: `00` and `01` differ in a single bit, but `S(00) = 63 = 0110 0011` and `S(01) = 7c = 0111 1100` differ in 5 of their 8 bits. The S-box is designed so that no simple relationship between input bits and output bits holds well.
 
-Computing the inverse is slow, so implementations **precompute all 256 entries** once and store them in a table.
+Computing the inverse at runtime is slow, so table-based implementations **precompute all 256 entries** once and store them in a lookup table. (Constant-time software and hardware implementations can compute the S-box directly instead; [chapter 16](16-constant-time.md).)
 
 ## Undoing it: the inverse S-box
 
@@ -170,7 +170,7 @@ The cipher itself never calls it; the test `test_sub_bytes()` in [tests/test_ste
 
 ## Key takeaways
 
-- SubBytes is the **only non-affine** part of AES. ShiftRows and MixColumns are linear; AddRoundKey is affine. Without SubBytes, AES could be solved like a linear equation system.
+- Within each round, SubBytes is the **only non-affine** step (ShiftRows and MixColumns are linear; AddRoundKey is affine); key expansion also uses the S-box via `SubWord`.
 - Each S-box entry is **inverse in GF(2⁸)** followed by an **affine transform**; in practice it's a 256-byte lookup table.
 - The inverse S-box undoes it for decryption.
 

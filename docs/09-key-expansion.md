@@ -4,7 +4,7 @@
 
 ## Why: one key, many round keys
 
-AddRoundKey ([chapter 8](08-addroundkey.md)) needs a fresh 16-byte round key **before the first round and after every round**: Nr + 1 round keys in total. Using the same key every time would make all rounds identical, which enables powerful attacks ("slide attacks"). So AES stretches the cipher key into a longer **expanded key** (also called the **key schedule**):
+AddRoundKey ([chapter 8](08-addroundkey.md)) needs a fresh 16-byte round key **before the first round and after every round**: Nr + 1 round keys in total. Repeating the same key every time would make all rounds identical, which in some cipher designs can enable slide attacks. So AES stretches the cipher key into a longer **expanded key** (also called the **key schedule**):
 
 | Variant | Cipher key | Nk | Nr | Round keys | Expanded key |
 |---------|-----------|----|----|------------|--------------|

@@ -8,7 +8,7 @@ Chapters 13 and 14 ended with the same uncomfortable demo: without knowing the k
 
 > 💡 **Everyday picture: a sealed envelope vs. a tamper-evident seal.** Encryption is an opaque envelope: nobody can read the letter. Authentication is the tamper-evident seal: if anybody opens or alters it, the recipient notices. You want both.
 
-What's missing is a short **tag**, computed from the key and the ciphertext and sent along with it. The receiver recomputes the tag and rejects the message if it doesn't match. Without the key, an attacker can't compute the tag for a modified message, so every change is detected. A mode that encrypts and authenticates at once is called **authenticated encryption**, or **AEAD** (authenticated encryption with associated data).
+What's missing is a short **tag**, computed from the key and the ciphertext and sent along with it. The receiver recomputes the tag and rejects the message if it doesn't match. Without the key, an attacker has only a negligible probability of forging a valid tag for a modified message, so tampering is detected with overwhelming probability. A mode that encrypts and authenticates at once is called **authenticated encryption**, or **AEAD** (authenticated encryption with associated data).
 
 ## Associated data: what is protected but not hidden
 
@@ -43,7 +43,7 @@ GHASH processes 16-byte blocks. The associated data and the ciphertext are each 
 Y = (Y ⊕ X) • H
 ```
 
-where `•` is multiplication in the finite field **GF(2¹²⁸)**. For three blocks X1, X2, X3 the result is `X1•H³ ⊕ X2•H² ⊕ X3•H`: a polynomial whose coefficients are the message blocks, evaluated at the secret point H. Change any block and the result changes in a way that's impossible to predict without H.
+where `•` is multiplication in the finite field **GF(2¹²⁸)**. For three blocks X1, X2, X3 the result is `X1•H³ ⊕ X2•H² ⊕ X3•H`: a polynomial whose coefficients are the message blocks, evaluated at the secret point H. Change any block and the result changes unpredictably for anyone who does not know H.
 
 ### The same arithmetic as chapter 4, with 128 bits
 
@@ -112,7 +112,7 @@ GCM uses CTR mode, so a repeated IV leaks the XOR of two plaintexts, as in [chap
 The rules from SP 800-38D:
 
 - Use **12-byte IVs**, and never repeat one with the same key.
-- A message counter is the safest IV. If IVs are random, encrypt at most 2³² messages with one key, so a repeat stays extremely unlikely.
+- A message counter is the safest IV. If IVs are random, encrypt at most 2³² messages across all devices and processes sharing that key, so a repeat stays extremely unlikely.
 - Keep the full 16-byte tag. Shorter tags are allowed (down to 12 bytes, and less for special cases), but each byte removed makes forging easier.
 
 If nonce reuse can't be ruled out (for example on devices without a reliable counter), **AES-GCM-SIV** ([RFC 8452](https://www.rfc-editor.org/rfc/rfc8452)) is a variant that degrades gracefully: a repeated nonce only reveals that the same message was sent twice.
@@ -177,7 +177,7 @@ aes_error_t aes_gcm_decrypt(const aes_context_t* ctx, const uint8_t* iv, size_t 
 
 ## Key takeaways
 
-- Encryption alone doesn't stop an attacker from **changing** a message. **Authenticated encryption** adds a tag that detects every change.
+- Encryption alone doesn't stop an attacker from **changing** a message. **Authenticated encryption** adds a tag that detects tampering with overwhelming probability.
 - **GCM** = CTR encryption + **GHASH**, a polynomial in GF(2¹²⁸) evaluated at the hash key H = AES(K, 0).
 - **Associated data** is authenticated but not encrypted.
 - Decryption checks the tag first, in constant time, and never releases plaintext from a modified message.

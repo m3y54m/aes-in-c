@@ -28,7 +28,7 @@ The ciphertext in the picture is illustrative. It is not the AES encryption of "
 
 ## Kerckhoffs's principle: the algorithm is not the secret
 
-In 1883 Auguste Kerckhoffs stated that a cipher must stay secure **even if everything about it, except the key, is public**. AES follows this principle completely: the algorithm is published as a standard and you are about to learn every detail of it. All the security lives in the key.
+In 1883 Auguste Kerckhoffs stated that a cipher must stay secure **even if everything about it, except the key, is public**. AES follows this principle completely: the algorithm is published as a standard and you are about to learn every detail of it. The key is the only secret (though security also depends on using a strong algorithm and implementing and using it properly).
 
 > 💡 **Everyday picture: a combination lock.** Everybody knows how a combination lock works: you can buy the same model, take it apart and study the mechanism. That doesn't help you open *my* lock, because you don't know *my* combination. AES is the lock design; the key is the combination.
 

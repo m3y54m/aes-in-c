@@ -74,7 +74,7 @@ The attacker never touched the key. Knowing one plaintext was enough.
 
 How to keep nonces unique:
 
-- **A message counter** (1, 2, 3, ...) is the simplest: it never repeats as long as the sender never forgets where it was, even after a crash or when restoring a backup.
+- **A message counter** (1, 2, 3, ...) is the simplest: it never repeats provided its state is stored durably and cannot roll back after a crash, restore from backup, or device restart. Multiple devices sharing a key must also use distinct counter ranges.
 - **A random nonce** needs no state, but random values can collide. With 8 random bytes, a repeat becomes likely after about 2³² messages (the "birthday paradox"). That is a reason to avoid short random nonces, not why GCM uses 12-byte ones. GCM's 96-bit IV is the length that becomes a counter block as `J0 = IV ‖ 1`, with no GHASH of the IV and a cleaner security argument ([chapter 15](15-gcm.md)). The extra length also pushes a random collision much further out.
 
 ## Flipping bits, invisibly

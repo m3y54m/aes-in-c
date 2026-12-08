@@ -17,10 +17,10 @@ AES itself, in chapters 1 to 11, encrypts exactly **one 16-byte block**. Chapter
 ## The checklist
 
 1. **Use an AEAD mode**, such as AES-GCM. Never raw ECB, CBC or CTR unless you really know why.
-2. **Never reuse a nonce** with the same key. Prefer a message counter; with random 12-byte GCM nonces, encrypt at most 2³² messages per key.
+2. **Never reuse a nonce** with the same key. Prefer a message counter; with random 12-byte GCM nonces, encrypt at most 2³² messages across all devices and processes sharing that key.
 3. **Check the tag before using any decrypted data**, and treat every failure the same way: reject the message, without saying why.
 4. **Generate keys with a cryptographically secure random number generator** (`getrandom()` on Linux, `BCryptGenRandom` on Windows, `arc4random_buf()` on the BSDs and macOS), never with `rand()`. To derive a key from a password, use a password-hashing function such as Argon2, scrypt or PBKDF2.
-5. **Keep keys out of memory, logs and source code** when they aren't needed: wipe them (this code's `aes_clear()`), and store long-term keys in a key store or hardware module.
+5. **Keep keys out of memory, logs and source code** when they aren't needed: wipe them (this code's `aes_clear()`, noting that C memory wiping is best-effort and cannot guarantee every copy in registers or compiler temporaries is gone), and store long-term keys in a key store or hardware module.
 6. **Use a constant-time implementation**: hardware AES instructions, or a vetted library that has been checked for side channels.
 
 ### Example: what a sealed message looks like
@@ -46,7 +46,7 @@ if (aes_gcm_decrypt(&ctx, nonce, 12, header, header_length, ciphertext, plaintex
     return reject_message(); // don't look at plaintext, don't say what was wrong
 ```
 
-Nothing in this layout is secret except the key. An attacker can read the header, the nonce and the length, and can change any byte of it, but every change makes the tag check fail.
+Nothing in this layout is secret except the key. An attacker can read the header, the nonce and the length, and can alter any byte of it, but tampering is detected with overwhelming probability when the tag is checked.
 
 ## Choosing a key size
 
