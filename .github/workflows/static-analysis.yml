@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Clang ${{ env.LLVM_VERSION }}
         uses: ./.github/actions/setup-llvm
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Clang ${{ env.LLVM_VERSION }}
         uses: ./.github/actions/setup-llvm
@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Clang ${{ env.LLVM_VERSION }}
         uses: ./.github/actions/setup-llvm
@@ -136,7 +136,7 @@ jobs:
       CC: gcc
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Cppcheck
         run: |
@@ -180,7 +180,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Installs the Ruff version pinned in mise.toml.
       - name: Install Ruff with mise

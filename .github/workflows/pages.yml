@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Installs uv at the version pinned in mise.toml; uv brings Python and Zensical.
       - name: Install tools with mise
