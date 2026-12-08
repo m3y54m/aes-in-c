@@ -1,0 +1,5 @@
+# Characters the diagram fonts must cover. generate_diagrams.py refuses to draw
+# any other character; after editing this file, run subset_fonts.py.
+# Line 1: printable ASCII (the first character is a space). Line 2: symbols.
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+–—…•←→↑↓−×⊕␣‖

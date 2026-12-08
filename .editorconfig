@@ -14,3 +14,7 @@ indent_size = 2
 
 [{CMakeLists.txt,*.cmake}]
 indent_size = 2
+
+# Third-party license texts are kept exactly as published.
+[docs/images/fonts/LICENSE-*.txt]
+trim_trailing_whitespace = unset

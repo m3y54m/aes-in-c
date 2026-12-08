@@ -7,12 +7,19 @@ All byte values shown in the diagrams are computed here by a tiny reference
 AES implementation (checked against FIPS-197 at start-up), so the pictures
 always agree with the text and with the C code. Only the Python standard
 library is needed.
+
+The style matches the animations in animations/: rounded byte tiles, one
+pastel colour per state column, Inter for labels and JetBrains Mono for
+bytes. GitHub shows SVGs as images, which cannot load web fonts, so every SVG
+embeds small subsets of the fonts it uses (see fonts/subset_fonts.py).
 """
 
+import base64
 import os
 from itertools import pairwise
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+FONT_DIR = os.path.join(OUT_DIR, "fonts")
 
 # ---------------------------------------------------------------------------
 # A minimal AES used only to compute the numbers shown in the diagrams.
@@ -134,12 +141,26 @@ assert bytes(state_bytes(encrypt_trace(TEXT_KEY, TEXT_PT)[-1])).hex() == "29c350
 # A tiny SVG builder with a shared visual style.
 # ---------------------------------------------------------------------------
 
-FONT = "Segoe UI, Helvetica, Arial, sans-serif"
-MONO = "Consolas, Menlo, DejaVu Sans Mono, monospace"
+# Fallbacks only matter for tools that ignore the embedded fonts.
+FONT = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
+MONO = "'JetBrains Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace"
+# (family, weight) -> subset file; "normal" and "bold" text map to these weights.
+FACES = {
+    ("Inter", 400): "Inter-Regular.woff2",
+    ("Inter", 600): "Inter-SemiBold.woff2",
+    ("JetBrains Mono", 500): "JetBrainsMono-Medium.woff2",
+    ("JetBrains Mono", 700): "JetBrainsMono-Bold.woff2",
+}
+
+# Palette shared with animations/aes_steps.py.
 INK = "#1e293b"
 MUTED = "#64748b"
-LINE = "#475569"
-GRID_FILL = "#f8fafc"
+FAINT = "#94a3b8"
+LINE = FAINT  # connectors, arrows and XOR circles
+SLOT_FILL = "#f8fafc"
+SLOT_STROKE = "#cbd5e1"
+NEUTRAL_FILL = "#f1f5f9"
+DARK_FILL = "#e2e8f0"
 STEP_FILL = "#e0f2fe"
 STEP_STROKE = "#0284c7"
 KEY_FILL = "#fee2e2"
@@ -148,6 +169,26 @@ HI_FILL = "#fde68a"
 HI_STROKE = "#d97706"
 # One colour per state column: (fill, stroke)
 COLS = [("#dbeafe", "#2563eb"), ("#ffedd5", "#ea580c"), ("#dcfce7", "#16a34a"), ("#f3e8ff", "#9333ea")]
+SOFT_HI_FILL = "#fef3c7"
+# The outline that goes with each fill.
+STROKES = {
+    SLOT_FILL: SLOT_STROKE,
+    NEUTRAL_FILL: FAINT,
+    DARK_FILL: MUTED,
+    STEP_FILL: STEP_STROKE,
+    KEY_FILL: KEY_STROKE,
+    HI_FILL: HI_STROKE,
+    SOFT_HI_FILL: "#fcd34d",
+    **dict(COLS),
+}
+
+
+def _charset():
+    with open(os.path.join(FONT_DIR, "charset.txt"), encoding="utf-8") as f:
+        return set("".join(line.rstrip("\n") for line in f if not line.startswith("#")))
+
+
+CHARSET = _charset() | set("⁰¹²³⁴⁵⁶⁷⁸⁹")  # superscripts are drawn as small digits by rich()
 
 
 SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
@@ -157,11 +198,13 @@ def esc(s):
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def rich(s, size=14):
+def rich(s, size=14, mono=False):
     """Escapes text and turns Unicode superscript digits into real superscripts.
 
     Fonts draw the Unicode superscript characters inconsistently (some fall back
     to other fonts), so they are rendered as raised, smaller ordinary digits.
+    Inter's ⊕ is as large as a capital O, so in Inter text it is drawn with the
+    smaller ⊕ of JetBrains Mono.
     """
     out, sup = [], ""
     for ch in str(s) + "\0":
@@ -175,7 +218,9 @@ def rich(s, size=14):
                 f'</tspan><tspan dy="{rise}">\u200b</tspan>'
             )
             sup = ""
-        if ch != "\0":
+        if ch == "⊕" and not mono:
+            out.append(f'<tspan font-family="{MONO}">⊕</tspan>')
+        elif ch != "\0":
             out.append(esc(ch))
     return "".join(out)
 
@@ -185,46 +230,59 @@ class Svg:
         self.w, self.h = width, height
         self.items = []
         self.markers = {}
+        self.faces = set()
 
     def _marker(self, color):
         mid = "arrow-" + color.lstrip("#")
         self.markers[mid] = color
         return mid
 
-    def rect(self, x, y, w, h, fill=GRID_FILL, stroke=LINE, rx=4, sw=1.5, dash=None):
+    def rect(self, x, y, w, h, fill=SLOT_FILL, stroke=SLOT_STROKE, rx=6, sw=1.5, dash=None):
         extra = f' stroke-dasharray="{dash}"' if dash else ""
         self.items.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" '
             f'stroke="{stroke}" stroke-width="{sw}"{extra}/>'
         )
 
-    def text(self, x, y, s, size=14, anchor="middle", weight="normal", fill=INK, mono=False, italic=False):
-        style = ' font-style="italic"' if italic else ""
+    def tile(self, x, y, w, h, fill=SLOT_FILL, stroke=SLOT_STROKE, gap=4, rx=5, sw=1.5, dash=None):
+        """A rounded tile inside the w x h cell at (x, y), like the byte tiles in the animations."""
+        self.rect(x + gap / 2, y + gap / 2, w - gap, h - gap, fill, stroke, rx=rx, sw=sw, dash=dash)
+
+    def text(self, x, y, s, size=14, anchor="middle", weight="normal", fill=INK, mono=False):
+        unsupported = set(str(s)) - CHARSET
+        if unsupported:
+            raise ValueError(f"{s!r}: add {''.join(sorted(unsupported))!r} to fonts/charset.txt")
+        bold = weight == "bold"
+        family = "JetBrains Mono" if mono else "Inter"
+        numeric = (700 if bold else 500) if mono else (600 if bold else 400)
+        self.faces.add((family, numeric))
+        if "⊕" in str(s) and not mono:
+            self.faces.add(("JetBrains Mono", 700 if bold else 500))
         self.items.append(
             f'<text x="{x}" y="{y}" font-family="{MONO if mono else FONT}" font-size="{size}" '
-            f'text-anchor="{anchor}" dominant-baseline="central" font-weight="{weight}" '
-            f'fill="{fill}"{style}>{rich(s, size)}</text>'
+            f'text-anchor="{anchor}" dominant-baseline="central" font-weight="{numeric}" '
+            f'fill="{fill}">{rich(s, size, mono)}</text>'
         )
 
-    def line(self, x1, y1, x2, y2, color=LINE, sw=1.5, arrow=False, dash=None):
+    def line(self, x1, y1, x2, y2, color=LINE, sw=1.75, arrow=False, dash=None):
         extra = f' marker-end="url(#{self._marker(color)})"' if arrow else ""
         extra += f' stroke-dasharray="{dash}"' if dash else ""
         self.items.append(
             f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{sw}"{extra}/>'
         )
 
-    def path(self, d, color=LINE, sw=1.5, arrow=False, dash=None, fill="none"):
+    def path(self, d, color=LINE, sw=1.75, arrow=False, dash=None, fill="none"):
         extra = f' marker-end="url(#{self._marker(color)})"' if arrow else ""
         extra += f' stroke-dasharray="{dash}"' if dash else ""
         self.items.append(f'<path d="{d}" fill="{fill}" stroke="{color}" stroke-width="{sw}"{extra}/>')
 
     def xor(self, x, y, r=11, color=LINE):
-        self.items.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="white" stroke="{color}" stroke-width="1.5"/>')
+        self.items.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="white" stroke="{color}" stroke-width="1.75"/>')
         self.line(x - r, y, x + r, y, color)
         self.line(x, y - r, x, y + r, color)
 
     def step(self, x, y, w, h, label, fill=STEP_FILL, stroke=STEP_STROKE, size=14, weight="bold"):
-        self.rect(x, y, w, h, fill, stroke, rx=8)
+        self.rect(x, y, w, h, fill, stroke, rx=10)
         self.text(x + w / 2, y + h / 2, label, size=size, weight=weight)
 
     def grid(self, x, y, values, cell=34, fills=None, strokes=None, size=14, title=None, fmt="{:02x}"):
@@ -234,9 +292,9 @@ class Svg:
             self.text(x + cols * cell / 2, y - 16, title, size=13, fill=MUTED)
         for r in range(rows):
             for c in range(cols):
-                f = fills[r][c] if fills else GRID_FILL
-                st = strokes[r][c] if strokes else LINE
-                self.rect(x + c * cell, y + r * cell, cell, cell, f, st, rx=0, sw=1)
+                f = fills[r][c] if fills else SLOT_FILL
+                st = strokes[r][c] if strokes else STROKES[f]
+                self.tile(x + c * cell, y + r * cell, cell, cell, f, st)
                 v = values[r][c]
                 self.text(
                     x + c * cell + cell / 2,
@@ -245,7 +303,6 @@ class Svg:
                     size=size,
                     mono=True,
                 )
-        self.rect(x, y, cols * cell, rows * cell, "none", INK, rx=0, sw=2)
         return cols * cell, rows * cell
 
     def save(self, name):
@@ -255,15 +312,25 @@ class Svg:
             f'<path d="M0,0 L10,5 L0,10 z" fill="{color}"/></marker>'
             for mid, color in self.markers.items()
         )
+        fonts = "".join(
+            f'@font-face{{font-family:"{family}";font-weight:{weight};'
+            f'src:url(data:font/woff2;base64,{_font_data(FACES[family, weight])}) format("woff2")}}'
+            for family, weight in sorted(self.faces)
+        )
         svg = (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
-            f'viewBox="0 0 {self.w} {self.h}">\n<defs>{defs}</defs>\n'
+            f'viewBox="0 0 {self.w} {self.h}">\n<defs>{defs}<style>{fonts}</style></defs>\n'
             f'<rect x="0.5" y="0.5" width="{self.w - 1}" height="{self.h - 1}" rx="10" fill="white" '
-            f'stroke="#e2e8f0"/>\n' + "\n".join(self.items) + "\n</svg>\n"
+            f'stroke="{DARK_FILL}"/>\n' + "\n".join(self.items) + "\n</svg>\n"
         )
         with open(os.path.join(OUT_DIR, name), "w", encoding="utf-8") as f:
             f.write(svg)
         print("wrote", name)
+
+
+def _font_data(name):
+    with open(os.path.join(FONT_DIR, name), "rb") as f:
+        return base64.b64encode(f.read()).decode("ascii")
 
 
 def col_fills(origin=None):
@@ -302,7 +369,7 @@ def toy_block_cipher():
             y = 76 + i * 48
             svg.rect(px + 25, y, 60, 34, COLS[i][0], COLS[i][1], rx=6)
             svg.text(px + 55, y + 17, b, size=16, mono=True)
-            svg.rect(px + 205, y, 60, 34, GRID_FILL, LINE, rx=6)
+            svg.rect(px + 205, y, 60, 34)
             svg.text(px + 235, y + 17, b, size=16, mono=True)
         for i, out in enumerate(mapping):
             j = blocks.index(out)
@@ -337,11 +404,10 @@ def avalanche():
             for bit in range(8):
                 mask = 0x80 >> bit
                 if b is None:
-                    fill = "#334155" if a[byte] & mask else "#f1f5f9"
+                    fill = "#475569" if a[byte] & mask else DARK_FILL
                 else:
-                    fill = "#ef4444" if (a[byte] ^ b[byte]) & mask else "#f1f5f9"
-                svg.rect(x0 + byte * cell, 50 + bit * cell, cell, cell, fill, "#cbd5e1", rx=0, sw=0.5)
-        svg.rect(x0, 50, 16 * cell, 8 * cell, "none", INK, rx=0, sw=1.5)
+                    fill = KEY_STROKE if (a[byte] ^ b[byte]) & mask else DARK_FILL
+                svg.tile(x0 + byte * cell, 50 + bit * cell, cell, cell, fill, "none", gap=2, rx=2, sw=0)
         if b is None:
             hx = bytes(a).hex()
             svg.text(x0 + 104, 176, hx[:16], size=12, mono=True, fill=MUTED)
@@ -355,11 +421,13 @@ def avalanche():
 @diagram
 def aes_structure():
     """Chapter 2: the overall structure of the cipher."""
-    svg = Svg(660, 660)
+    svg = Svg(660, 676)
     x, w, cx = 150, 220, 260
+    # Frame labels are left-aligned and end before the central arrow at x = cx.
+    label_x = 140
 
     def pill(y, label):
-        svg.rect(x, y, w, 36, "#f1f5f9", INK, rx=18)
+        svg.rect(x, y, w, 36, NEUTRAL_FILL, FAINT, rx=18)
         svg.text(cx, y + 18, label, size=14, weight="bold")
 
     pill(20, "Plaintext (16 bytes)")
@@ -367,7 +435,7 @@ def aes_structure():
     svg.line(cx, 56, cx, 84, arrow=True)
 
     svg.rect(130, 150, 260, 220, "none", MUTED, rx=10, dash="6 4")
-    svg.text(140, 166, "Rounds 1 … Nr − 1", size=12, anchor="start", fill=MUTED)
+    svg.text(label_x, 166, "Rounds 1 … Nr − 1", size=12, anchor="start", fill=MUTED)
     ys = [180, 226, 272, 318]
     for y, lab in zip(ys[:3], ["SubBytes", "ShiftRows", "MixColumns"], strict=True):
         svg.step(x, y, w, 36, lab)
@@ -379,29 +447,31 @@ def aes_structure():
     svg.text(66, 258, "repeat", size=12, fill=MUTED)
     svg.text(66, 276, "Nr − 1 times", size=12, fill=MUTED)
 
-    svg.rect(130, 400, 260, 172, "none", MUTED, rx=10, dash="6 4")
-    svg.text(140, 416, "Final round Nr (no MixColumns)", size=12, anchor="start", fill=MUTED)
-    fy = [430, 476, 522]
-    svg.step(x, 430, w, 36, "SubBytes")
-    svg.step(x, 476, w, 36, "ShiftRows")
-    svg.step(x, 522, w, 36, "AddRoundKey", KEY_FILL, KEY_STROKE)
-    svg.line(cx, 354, cx, 428, arrow=True)
+    # The final round's label takes two lines, so its steps start lower.
+    svg.rect(130, 400, 260, 188, "none", MUTED, rx=10, dash="6 4")
+    svg.text(label_x, 416, "Final round Nr", size=12, anchor="start", fill=MUTED)
+    svg.text(label_x, 431, "(no MixColumns)", size=12, anchor="start", fill=MUTED)
+    fy = [446, 492, 538]
+    svg.step(x, fy[0], w, 36, "SubBytes")
+    svg.step(x, fy[1], w, 36, "ShiftRows")
+    svg.step(x, fy[2], w, 36, "AddRoundKey", KEY_FILL, KEY_STROKE)
+    svg.line(cx, 354, cx, fy[0] - 2, arrow=True)
     for a, b in pairwise(fy):
         svg.line(cx, a + 36, cx, b - 2, arrow=True)
-    pill(604, "Ciphertext (16 bytes)")
-    svg.line(cx, 558, cx, 602, arrow=True)
+    pill(620, "Ciphertext (16 bytes)")
+    svg.line(cx, fy[2] + 36, cx, 618, arrow=True)
 
     svg.rect(470, 20, 170, 36, KEY_FILL, KEY_STROKE, rx=18)
     svg.text(555, 38, "Cipher key", size=14, weight="bold")
     svg.line(555, 56, 555, 84, KEY_STROKE, arrow=True)
-    svg.rect(480, 86, 150, 486, STEP_FILL, STEP_STROKE, rx=10)
+    svg.rect(480, 86, 150, 502, STEP_FILL, STEP_STROKE, rx=10)
     svg.text(555, 112, "KeyExpansion", size=14, weight="bold")
     svg.text(555, 132, "(chapter 9)", size=12, fill=MUTED)
     svg.text(555, 160, "Nr + 1", size=13, fill=MUTED)
     svg.text(555, 178, "round keys", size=13, fill=MUTED)
-    for y, lab in [(104, "round key 0"), (336, "round key i"), (540, "round key Nr")]:
+    for y, lab in [(104, "round key 0"), (336, "round key i"), (fy[2] + 18, "round key Nr")]:
         svg.line(480, y, 374, y, KEY_STROKE, arrow=True, dash="5 3")
-        svg.text(427, y - 11, lab, size=11, fill=KEY_STROKE)
+        svg.text(435, y - 11, lab, size=11, fill=KEY_STROKE)
     svg.save("aes-structure.svg")
 
 
@@ -462,12 +532,11 @@ def state_mapping():
     for i, ch in enumerate(text):
         c = i // 4
         x = x0 + i * cell
-        svg.rect(x, 50, cell, 48, COLS[c][0], COLS[c][1], rx=0, sw=1)
+        svg.tile(x, 50, cell, 48, *COLS[c])
         svg.text(x + cell / 2, 64, "␣" if ch == " " else ch, size=15, weight="bold")
         svg.text(x + cell / 2, 86, f"{TEXT_PT[i]:02x}", size=12, mono=True, fill=MUTED)
         svg.text(x + cell / 2, 112, f"in[{i}]", size=10, fill=MUTED)
     svg.text(x0, 28, 'Input: "Two One Nine Two" as 16 bytes', size=13, anchor="start", weight="bold")
-    svg.rect(x0, 50, 16 * cell, 48, "none", INK, rx=0, sw=2)
 
     gx, gy, gc = 220, 290, 56
     for r in range(4):
@@ -475,10 +544,9 @@ def state_mapping():
         for c in range(4):
             i = r + 4 * c
             ch = text[i]
-            svg.rect(gx + c * gc, gy + r * gc, gc, gc, COLS[c][0], COLS[c][1], rx=0, sw=1)
+            svg.tile(gx + c * gc, gy + r * gc, gc, gc, *COLS[c], gap=6, rx=8)
             svg.text(gx + c * gc + gc / 2, gy + r * gc + 20, "␣" if ch == " " else ch, size=16, weight="bold")
             svg.text(gx + c * gc + gc / 2, gy + r * gc + 40, f"{TEXT_PT[i]:02x}", size=12, mono=True, fill=MUTED)
-    svg.rect(gx, gy, 4 * gc, 4 * gc, "none", INK, rx=0, sw=2)
 
     by = 124  # bracket under each group of four input bytes
     for c in range(4):
@@ -503,10 +571,9 @@ def bit_row(svg, x, y, value, cell=34, fills=None, label=None, label_color=INK):
     """Draws the 8 bits of a byte, most significant first; optional label on the right."""
     for i in range(8):
         bit = (value >> (7 - i)) & 1
-        f = fills[i] if fills else ("#dbeafe" if bit else GRID_FILL)
-        svg.rect(x + i * cell, y, cell, cell, f, LINE, rx=0, sw=1)
+        f = fills[i] if fills else (COLS[0][0] if bit else SLOT_FILL)
+        svg.tile(x + i * cell, y, cell, cell, f, STROKES[f])
         svg.text(x + i * cell + cell / 2, y + cell / 2, str(bit), size=16, mono=True)
-    svg.rect(x, y, 8 * cell, cell, "none", INK, rx=0, sw=1.5)
     if label:
         svg.text(
             x + 8 * cell + 14, y + cell / 2, label, size=15, anchor="start", mono=True, weight="bold", fill=label_color
@@ -525,9 +592,9 @@ def byte_polynomial():
         bit = (value >> (7 - i)) & 1
         x = x0 + i * cell
         svg.text(x + cell / 2, 58, powers[i], size=15, fill=MUTED)
-        svg.rect(x, 74, cell, 44, HI_FILL if bit else GRID_FILL, LINE, rx=0, sw=1)
+        f = HI_FILL if bit else SLOT_FILL
+        svg.tile(x, 74, cell, 44, f, STROKES[f], gap=6, rx=7)
         svg.text(x + cell / 2, 96, str(bit), size=18, mono=True, weight="bold" if bit else "normal")
-    svg.rect(x0, 74, 8 * cell, 44, "none", INK, rx=0, sw=1.5)
     set_bits = [i for i in range(8) if (value >> (7 - i)) & 1]
     for n, i in enumerate(set_bits):
         x = x0 + i * cell + cell / 2
@@ -561,7 +628,7 @@ def xtime_diagram():
         # The top bit has nowhere to go: it drops into an "overflow" cell left of the byte.
         ox = x - cell - 14
         top = value_in >> 7
-        svg.rect(ox, y_out, cell, cell, KEY_FILL if top else GRID_FILL, overflow_color, rx=0, sw=1.5, dash="4 3")
+        svg.tile(ox, y_out, cell, cell, KEY_FILL if top else SLOT_FILL, overflow_color, dash="4 3")
         svg.text(ox + cell / 2, y_out + cell / 2, str(top), size=16, mono=True, weight="bold", fill=overflow_color)
         svg.text(ox + cell / 2, y_out + cell + 13, "falls off", size=10, fill=overflow_color)
         svg.line(x + cell / 2, y_in + cell + 3, ox + cell / 2 + 2, y_out - 3, overflow_color, sw=1.8, arrow=True)
@@ -583,7 +650,7 @@ def xtime_diagram():
         ox + cell / 2, y_out + cell + 22, ox + cell / 2, y_k + cell / 2 - 12, KEY_STROKE, sw=1.5, dash="5 3", arrow=True
     )
     svg.xor(ox + cell / 2, y_k + cell / 2, r=10, color=KEY_STROKE)
-    svg.line(xb, y_r - 7, xb + 8 * cell, y_r - 7, INK, sw=2)
+    svg.line(xb, y_r - 7, xb + 8 * cell, y_r - 7, MUTED, sw=1.5)
     bit_row(svg, xb, y_r, 0x47, cell, fills=[HI_FILL] * 8, label="47")
     svg.text(xb + 120, 332, "The x⁸ that fell off comes back as", size=13, fill=MUTED)
     svg.text(xb + 120, 350, "x⁴ + x³ + x + 1 = 0x1b", size=13, fill=MUTED)
@@ -629,14 +696,13 @@ def sbox_table():
             fill=HI_STROKE if r == row_hi else INK,
         )
         for c in range(16):
-            fill = "#fef3c7" if (r == row_hi or c == col_hi) else ("white" if (r + c) % 2 else GRID_FILL)
-            svg.rect(x0 + c * cw, y0 + r * ch, cw, ch, fill, "#cbd5e1", rx=0, sw=0.5)
+            fill = SOFT_HI_FILL if (r == row_hi or c == col_hi) else SLOT_FILL
+            svg.tile(x0 + c * cw, y0 + r * ch, cw, ch, fill, STROKES[fill], gap=2, rx=3, sw=1)
             svg.text(x0 + c * cw + cw / 2, y0 + r * ch + ch / 2, f"{SBOX[16 * r + c]:02x}", size=12, mono=True)
-    svg.rect(x0 + col_hi * cw, y0 + row_hi * ch, cw, ch, HI_FILL, HI_STROKE, rx=0, sw=2.5)
+    svg.tile(x0 + col_hi * cw, y0 + row_hi * ch, cw, ch, HI_FILL, HI_STROKE, gap=2, rx=3, sw=2)
     svg.text(
         x0 + col_hi * cw + cw / 2, y0 + row_hi * ch + ch / 2, f"{SBOX[0x53]:02x}", size=12, mono=True, weight="bold"
     )
-    svg.rect(x0, y0, 16 * cw, 16 * ch, "none", INK, rx=0, sw=1.5)
     svg.text(
         310,
         y0 + 16 * ch + 22,
@@ -653,7 +719,7 @@ def subbytes_diagram():
     w, _ = expand_key(FIPS_KEY)
     start = add_round_key(state_from(FIPS_PT), round_key(w, 0))
     out = sub_bytes(start)
-    hi = [[HI_FILL if (r, c) == (0, 0) else GRID_FILL for c in range(4)] for r in range(4)]
+    hi = [[HI_FILL if (r, c) == (0, 0) else SLOT_FILL for c in range(4)] for r in range(4)]
     svg = Svg(600, 250)
     svg.grid(40, 60, start, 34, hi, title="State")
     svg.grid(424, 60, out, 34, hi, title="After SubBytes")
@@ -698,7 +764,7 @@ def mixcolumns_diagram():
     svg = Svg(800, 330)
     cell = 40
     mx, my = 40, 60
-    hi_row = [[HI_FILL if r == 0 else GRID_FILL for _ in range(4)] for r in range(4)]
+    hi_row = [[HI_FILL if r == 0 else SLOT_FILL for _ in range(4)] for r in range(4)]
     svg.grid(mx, my, MIX, cell, hi_row, title="MixColumns matrix")
     svg.text(mx + 4 * cell + 22, my + 2 * cell, "•", size=26, weight="bold")
     cf = [[COLS[0][0]] for _ in range(4)]
@@ -734,7 +800,7 @@ def mixcolumns_diagram():
                 92 + i * 48,
                 bx_out,
                 92 + j * 48,
-                HI_STROKE if j == 0 else "#cbd5e1",
+                HI_STROKE if j == 0 else SLOT_STROKE,
                 sw=2 if j == 0 else 1.2,
             )
     for i in range(4):
@@ -754,11 +820,11 @@ def addroundkey_diagram():
     s = mix_columns(shift_rows(sub_bytes(add_round_key(state_from(FIPS_PT), round_key(w, 0)))))
     rk = round_key(w, 1)
     res = add_round_key(s, rk)
-    hi = [[HI_FILL if (r, c) == (0, 0) else GRID_FILL for c in range(4)] for r in range(4)]
+    hi = [[HI_FILL if (r, c) == (0, 0) else SLOT_FILL for c in range(4)] for r in range(4)]
     kf = [[HI_FILL if (r, c) == (0, 0) else KEY_FILL for c in range(4)] for r in range(4)]
     svg = Svg(640, 340)
     svg.grid(40, 60, s, 34, hi, title="State")
-    svg.text(215, 128, "⊕", size=28, fill=KEY_STROKE)
+    svg.xor(215, 128, r=13, color=KEY_STROKE)
     svg.grid(252, 60, rk, 34, kf, [[KEY_STROKE] * 4 for _ in range(4)], title="Round key")
     svg.text(427, 128, "=", size=26, weight="bold")
     svg.grid(464, 60, res, 34, hi, title="New state")
@@ -775,7 +841,7 @@ def addroundkey_diagram():
         svg.text(x_hex, y, f"{value:02x}", size=14, mono=True, fill=color, weight=weight)
         svg.text(x_eq, y, "=", size=14, mono=True, fill=color, weight=weight)
         svg.text(x_bin, y, f"{value:08b}", size=14, mono=True, fill=color, weight=weight)
-    svg.line(255, 272, 440, 272, INK)
+    svg.line(255, 272, 440, 272, MUTED, sw=1.5)
     svg.text(320, 314, "Each bit of the key flips the matching bit of the state.", size=13, fill=MUTED)
     svg.save("addroundkey.svg")
 
@@ -814,9 +880,9 @@ def key_expansion_grid():
                     f"M {xs[3] + 90} {ys[r - 1] + bh} V {y - 30} H 55 V {y + 7}", KEY_STROKE, arrow=True, dash="5 3"
                 )
                 svg.rect(20, y + 9, 70, 32, HI_FILL, HI_STROKE, rx=6)
-                svg.text(55, y + 25, "g", size=16, weight="bold", italic=True)
+                svg.text(55, y + 25, "g", size=16, weight="bold")
                 svg.line(90, oy, ox - 13, oy, HI_STROKE, arrow=True)
-    svg.text(520, 368, "⋮  continues the same way up to w43 (round key 10)", size=13, fill=MUTED)
+    svg.text(520, 368, "… continues the same way up to w43 (round key 10)", size=13, fill=MUTED)
     svg.text(
         520,
         394,
@@ -844,7 +910,8 @@ def key_g_function():
 
     def word(y, values, label, fills=None, bold=False, note=None):
         for i, v in enumerate(values):
-            svg.rect(x0 + i * cell, y, cell, rh, fills[i] if fills else GRID_FILL, LINE, rx=0, sw=1)
+            f = fills[i] if fills else SLOT_FILL
+            svg.tile(x0 + i * cell, y, cell, rh, f, STROKES[f])
             svg.text(
                 x0 + i * cell + cell / 2,
                 y + rh / 2,
@@ -853,7 +920,6 @@ def key_g_function():
                 mono=True,
                 weight="bold" if bold else "normal",
             )
-        svg.rect(x0, y, 4 * cell, rh, "none", INK, rx=0, sw=1.5)
         svg.text(x0 - 14, y + rh / 2, label, size=14, anchor="end", weight="bold")
         if note:
             svg.text(x0 + 4 * cell + 20, y + rh / 2, note, size=13, anchor="start", fill=MUTED)
@@ -865,20 +931,20 @@ def key_g_function():
     moved = HI_FILL
     rows = [40, 120, 200, 280]
     svg.rect(30, 88, 620, 242, "none", HI_STROKE, rx=10, dash="6 4")
-    svg.text(52, 114, "g", size=22, weight="bold", italic=True, fill=HI_STROKE)
-    word(rows[0], w3, "w3", [moved, GRID_FILL, GRID_FILL, GRID_FILL], note="last word of round key 0")
+    svg.text(52, 114, "g", size=22, weight="bold", fill=HI_STROKE)
+    word(rows[0], w3, "w3", [moved, SLOT_FILL, SLOT_FILL, SLOT_FILL], note="last word of round key 0")
     step(rows[0] + rh, rows[1], "RotWord: rotate one byte to the left")
-    word(rows[1], rot, "", [GRID_FILL, GRID_FILL, GRID_FILL, moved])
+    word(rows[1], rot, "", [SLOT_FILL, SLOT_FILL, SLOT_FILL, moved])
     step(rows[1] + rh, rows[2], "SubWord: S-box on each byte")
     word(rows[2], sub, "")
     step(rows[2] + rh, rows[3], "XOR Rcon[1] = 01 00 00 00")
-    word(rows[3], rc, "g(w3)", [HI_FILL, GRID_FILL, GRID_FILL, GRID_FILL])
+    word(rows[3], rc, "g(w3)", [HI_FILL, SLOT_FILL, SLOT_FILL, SLOT_FILL])
 
     # Column addition: g(w3) (last row above) XOR w0 = w4
     y_w0, y_w4 = 352, 412
     word(y_w0, w[0], "w0", [KEY_FILL] * 4, note="XOR the word 4 positions back")
     svg.xor(x0 - 62, y_w0 + rh / 2, r=10, color=KEY_STROKE)
-    svg.line(x0, y_w4 - 10, x0 + 4 * cell, y_w4 - 10, INK, sw=2)
+    svg.line(x0, y_w4 - 10, x0 + 4 * cell, y_w4 - 10, MUTED, sw=1.5)
     word(y_w4, w4, "w4", [HI_FILL] * 4, bold=True, note="first word of round key 1")
     svg.text(
         340, 478, "The other words need only the XOR: w5 = w1 ⊕ w4, w6 = w2 ⊕ w5, w7 = w3 ⊕ w6.", size=13, fill=MUTED
@@ -899,7 +965,7 @@ def diffusion_heatmap():
 
     def shade(bits):
         if bits == 0:
-            return "#f8fafc"
+            return DARK_FILL
         t = 0.25 + 0.75 * bits / 8
         r, g, bl = 239, 68, 68
         return f"#{int(255 - (255 - r) * t):02x}{int(255 - (255 - g) * t):02x}{int(255 - (255 - bl) * t):02x}"
@@ -911,15 +977,14 @@ def diffusion_heatmap():
             for c in range(4):
                 bits = bin(sa[r][c] ^ sb[r][c]).count("1")
                 total += bits
-                svg.rect(x + c * cell, 56 + r * cell, cell, cell, shade(bits), "#cbd5e1", rx=0, sw=0.5)
-        svg.rect(x, 56, 4 * cell, 4 * cell, "none", INK, rx=0, sw=1.2)
+                svg.tile(x + c * cell, 56 + r * cell, cell, cell, shade(bits), "none", gap=2, rx=2, sw=0)
         svg.text(x + 2 * cell, 136, "start" if n == 0 else f"round {n}", size=12, weight="bold")
         svg.text(x + 2 * cell, 154, f"{total} bit" + ("" if total == 1 else "s"), size=11, fill=MUTED)
     svg.text(26 + 2 * cell, 172, "(after key 0)", size=10, fill=MUTED)
     lx = 250
     svg.text(lx - 10, 212, "bits that differ in a byte:", size=12, anchor="end", fill=MUTED)
     for i, bits in enumerate([0, 1, 2, 4, 6, 8]):
-        svg.rect(lx + i * 56, 202, 20, 20, shade(bits), "#cbd5e1", rx=0, sw=0.5)
+        svg.rect(lx + i * 56, 202, 20, 20, shade(bits), "none", rx=3, sw=0)
         svg.text(lx + i * 56 + 26, 212, str(bits), size=12, anchor="start", fill=MUTED)
     svg.text(
         430, 238, "1 byte → 4 bytes (round 1) → all 16 bytes (round 2), then about 64 of 128 bits.", size=12, fill=MUTED
@@ -980,12 +1045,12 @@ def mode_ecb():
     for i, (blk, f) in enumerate(zip(blocks, fills, strict=True)):
         cx = 140 + i * 240
         ct = bytes(state_bytes(encrypt_trace(TEXT_KEY, blk)[-1])).hex()
-        svg.rect(cx - 95, 44, 190, 40, f, LINE, rx=6)
+        svg.rect(cx - 95, 44, 190, 40, f, STROKES[f])
         svg.text(cx, 64, f'"{blk.decode()}"', size=13, mono=True)
         svg.line(cx, 84, cx, 108, arrow=True)
         aes_box(svg, cx, 110)
         svg.line(cx, 150, cx, 174, arrow=True)
-        svg.rect(cx - 95, 176, 190, 40, f, LINE, rx=6)
+        svg.rect(cx - 95, 176, 190, 40, f, STROKES[f])
         svg.text(cx, 196, ct[:16] + "…", size=13, mono=True)
         svg.text(cx, 230, f"C{i + 1}", size=12, fill=MUTED)
     svg.text(380, 252, "Equal plaintext blocks give equal ciphertext blocks: patterns leak.", size=13, fill=KEY_STROKE)
@@ -997,7 +1062,7 @@ def mode_cbc():
     """Chapter 12: CBC chains every block to the previous ciphertext."""
     svg = Svg(760, 290)
     svg.text(380, 22, "CBC: each block is XORed with the previous ciphertext first", size=15, weight="bold")
-    svg.rect(30, 110, 70, 36, "#f1f5f9", INK, rx=6)
+    svg.rect(30, 110, 70, 36, NEUTRAL_FILL, FAINT)
     svg.text(65, 128, "IV", size=14, weight="bold")
     prev_x, prev_y = 100, 128
     for i in range(3):
@@ -1013,7 +1078,7 @@ def mode_cbc():
         svg.line(cx, 139, cx, 164, arrow=True)
         aes_box(svg, cx, 166)
         svg.line(cx, 206, cx, 226, arrow=True)
-        svg.rect(cx - 50, 228, 100, 36, "#e2e8f0", INK, rx=6)
+        svg.rect(cx - 50, 228, 100, 36, DARK_FILL, MUTED)
         svg.text(cx, 246, f"C{i + 1}", size=14, weight="bold")
         prev_x, prev_y = cx + 50, 246
     svg.text(700, 128, "…", size=20)
@@ -1027,7 +1092,7 @@ def mode_ctr():
     svg.text(380, 22, "CTR: encrypt a counter, XOR the result (keystream) with the data", size=15, weight="bold")
     for i in range(3):
         cx = 150 + i * 240
-        svg.rect(cx - 70, 44, 140, 36, "#f1f5f9", INK, rx=6)
+        svg.rect(cx - 70, 44, 140, 36, NEUTRAL_FILL, FAINT)
         svg.text(cx, 62, f"nonce ‖ {i}", size=14, mono=True)
         svg.line(cx, 80, cx, 104, arrow=True)
         aes_box(svg, cx, 106)
@@ -1038,7 +1103,7 @@ def mode_ctr():
         svg.text(cx - 85, 206, f"P{i + 1}", size=14, weight="bold")
         svg.line(cx - 60, 206, cx - 13, 206, arrow=True)
         svg.line(cx, 217, cx, 240, arrow=True)
-        svg.rect(cx - 50, 242, 100, 36, "#e2e8f0", INK, rx=6)
+        svg.rect(cx - 50, 242, 100, 36, DARK_FILL, MUTED)
         svg.text(cx, 260, f"C{i + 1}", size=14, weight="bold")
     svg.text(380, 296, "Never reuse a nonce with the same key: the keystream would repeat.", size=13, fill=KEY_STROKE)
     svg.save("mode-ctr.svg")

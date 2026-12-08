@@ -112,6 +112,10 @@ run = [
   "git diff --exit-code --stat -- 'docs/images/*.svg'",
 ]
 
+[tasks."docs:fonts"]
+description = "Rebuild the font subsets embedded in the SVG diagrams (after editing charset.txt)"
+run = "uv run docs/images/fonts/subset_fonts.py"
+
 [tasks."test:animations"]
 description = "Check the animation data against the C trace program"
 depends = ["build"]

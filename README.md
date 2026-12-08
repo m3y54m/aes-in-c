@@ -78,7 +78,7 @@ The source code is organised so that **each file matches one chapter** of the co
 ```
 .
 ├── docs/                     The course (start at docs/README.md)
-│   └── images/               SVG diagrams, animated GIFs and the diagram generator
+│   └── images/               SVG diagrams, animated GIFs, the diagram generator and its fonts
 ├── animations/               Manim source for the animated GIFs (Python, managed with uv)
 ├── include/
 │   └── aes.h                 Public API: aes_encrypt(), aes_decrypt(), aes_expand_key()
