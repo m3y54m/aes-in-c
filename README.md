@@ -23,7 +23,7 @@ Every building block of AES lives in its own short source file, has its own chap
 
 ## Quick start
 
-You need a C compiler and [CMake](https://cmake.org/) 3.13 or newer. The project is developed and checked with **Clang** (version 21 in CI), and also builds with GCC and Apple Clang.
+You need a C compiler and [CMake](https://cmake.org/) 3.13 or newer. The project is developed and checked with **Clang** (version 21 in CI), and also builds with GCC.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
@@ -106,7 +106,7 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 
 | Workflow | Job | What it teaches |
 |----------|-----|-----------------|
-| [CI](.github/workflows/ci.yml) | Build and test with Clang 21 (Debug and Release), Apple Clang on macOS and GCC | The code is portable standard C and passes the FIPS-197 tests with every compiler, with all warnings treated as errors |
+| [CI](.github/workflows/ci.yml) | Build and test with Clang 21 (Debug and Release) and GCC | The code is portable standard C and passes the FIPS-197 tests with every compiler, with all warnings treated as errors |
 | | Sanitizers (AddressSanitizer + UndefinedBehaviorSanitizer) | C doesn't check array bounds or overflow at run time; these tools do |
 | | Documentation | No broken links, and the diagrams match the generator script |
 | [Static Analysis](.github/workflows/static-analysis.yml) | clang-format | Consistent formatting, defined in [.clang-format](.clang-format) |

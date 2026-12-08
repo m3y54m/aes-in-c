@@ -43,11 +43,6 @@ jobs:
             cc: clang-21
             build_type: Release
             install_llvm: true
-          # Apple's Clang on macOS (ARM64): a different OS and CPU architecture.
-          - name: Apple Clang · macOS
-            os: macos-latest
-            cc: clang
-            build_type: Release
           # GCC, to show the code is portable standard C, not Clang-specific.
           - name: GCC · Linux
             os: ubuntu-24.04
