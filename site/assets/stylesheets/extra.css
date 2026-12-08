@@ -1,0 +1,50 @@
+/* The course's colours, shared with the diagrams and animations (docs/images/generate_diagrams.py). */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1e293b;        /* ink: the header */
+  --md-primary-fg-color--light: #334155;
+  --md-primary-fg-color--dark: #0f172a;
+  --md-accent-fg-color: #0284c7;         /* the blue of the step boxes: links on hover */
+  --md-typeset-a-color: #0369a1;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0f172a;
+  --md-primary-fg-color--light: #1e293b;
+  --md-primary-fg-color--dark: #020617;
+  --md-accent-fg-color: #38bdf8;
+  --md-typeset-a-color: #7dd3fc;
+}
+
+/* Diagrams and animations: never wider than the page, and centred. */
+.md-typeset img {
+  display: block;
+  margin: 1em auto;
+  max-width: 100%;
+  height: auto;
+}
+
+/* The diagrams are white cards; in dark mode give them a little room and rounded corners. */
+[data-md-color-scheme="slate"] .md-typeset img {
+  border-radius: 10px;
+}
+
+/* Wide tables and byte dumps scroll sideways on phones instead of overflowing the page. */
+.md-typeset pre > code {
+  white-space: pre;
+}
+
+.md-typeset__table {
+  overflow-x: auto;
+}
+
+/* GitHub's [!CAUTION] callout has no style of its own in the theme: draw it like "danger". */
+.md-typeset .admonition.caution {
+  background-color: #ff17441a;
+}
+
+.md-typeset .caution > .admonition-title::before {
+  background-color: #ff1744;
+  -webkit-mask-image: var(--md-admonition-icon--danger);
+  mask-image: var(--md-admonition-icon--danger);
+}

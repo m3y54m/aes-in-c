@@ -1,0 +1,66 @@
+# Builds the course website from docs/ and publishes it on GitHub Pages:
+# https://m3y54m.github.io/aes-in-c/
+#
+# Pull requests only build the site, which also checks every link and anchor;
+# pushes to main build and deploy it.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: &site-paths
+      - "docs/**"
+      - "site/**"
+      - "mise.toml"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    branches: [main, master]
+    paths: *site-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push replaces a queued one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the website
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # Installs uv at the version pinned in mise.toml; uv brings Python and Zensical.
+      - name: Install tools with mise
+        uses: jdx/mise-action@v5
+        with:
+          install_args: uv
+
+      - name: Build the site (fails on broken links)
+        run: mise run site
+
+      - name: Upload the site for GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/public
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -130,8 +130,18 @@ description = "Render the animated GIFs into docs/images/"
 depends = ["build"]
 run = "sh animations/render.sh"
 
+[tasks.site]
+description = "Build the course website into site/public/ (fails on broken links)"
+dir = "site"
+run = ["python3 prepare.py", "uv run --locked zensical build --clean --strict"]
+
+[tasks."site:serve"]
+description = "Preview the course website on http://localhost:8000 (rerun after editing docs/)"
+dir = "site"
+run = ["python3 prepare.py", "uv run --locked zensical serve"]
+
 # --- Everything ---------------------------------------------------------------
 
 [tasks.check]
 description = "Run every check that CI runs"
-depends = ["test", "release", "constant-time", "sanitize", "lint", "analyze", "docs", "test:animations"]
+depends = ["test", "release", "constant-time", "sanitize", "lint", "analyze", "docs", "test:animations", "site"]

@@ -1,0 +1,110 @@
+# The course website, built with Zensical (https://zensical.org) from docs/.
+#
+#   mise run site          prepare the content and build the site into site/public/
+#   mise run site:serve    preview it on http://localhost:8000
+#
+# site/prepare.py copies docs/ into site/content/ first; edit the course in docs/.
+[project]
+site_name = "Learn AES Step by Step"
+site_description = "A step-by-step course on the Advanced Encryption Standard, with a readable implementation in C."
+site_url = "https://m3y54m.github.io/aes-in-c/"
+repo_url = "https://github.com/m3y54m/aes-in-c"
+repo_name = "m3y54m/aes-in-c"
+copyright = "MIT License. For education only: do not use this code to protect real data."
+docs_dir = "content"
+site_dir = "public"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Part I: Foundations" = [
+    { "1. Cryptography basics" = "01-cryptography-basics.md" },
+    { "2. AES at a glance" = "02-aes-at-a-glance.md" },
+    { "3. Bytes, words and the state" = "03-bytes-and-the-state.md" },
+    { "4. Finite field math" = "04-finite-field-math.md" },
+  ] },
+  { "Part II: The four round steps" = [
+    { "5. SubBytes" = "05-subbytes.md" },
+    { "6. ShiftRows" = "06-shiftrows.md" },
+    { "7. MixColumns" = "07-mixcolumns.md" },
+    { "8. AddRoundKey" = "08-addroundkey.md" },
+  ] },
+  { "Part III: Putting it together" = [
+    { "9. Key expansion" = "09-key-expansion.md" },
+    { "10. Encryption" = "10-encryption.md" },
+    { "11. Decryption" = "11-decryption.md" },
+  ] },
+  { "Part IV: Modes of operation" = [
+    { "12. The key context and ECB" = "12-modes-and-ecb.md" },
+    { "13. CBC and padding" = "13-cbc-and-padding.md" },
+    { "14. CTR mode" = "14-ctr.md" },
+    { "15. GCM" = "15-gcm.md" },
+  ] },
+  { "Part V: The real world" = [
+    { "16. Constant-time AES" = "16-constant-time.md" },
+    { "17. Using AES safely" = "17-using-aes-safely.md" },
+    { "Glossary and references" = "glossary.md" },
+  ] },
+]
+extra_css = ["stylesheets/extra.css"]
+
+[project.extra]
+generator = true
+
+[project.theme]
+language = "en"
+favicon = "images/favicon.svg"
+logo = "images/favicon.svg"
+font.text = "Inter"
+font.code = "JetBrains Mono"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.instant.progress",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+# Follow the reader's light or dark preference, with a toggle in the header.
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+# Only what the course uses. Extensions that change plain text are left out on
+# purpose: attr_list would read the "{ed}" in "S({53}) = {ed}" as an attribute,
+# arithmatex would read "$100 ... $900" as math, and smartsymbols,
+# caret, tilde and mark would rewrite characters the chapters use literally.
+[project.markdown_extensions]
+admonition = {}
+tables = {}
+toc.permalink = true
+# GitHub-style heading anchors, so links like 05-subbytes.md#worked-example-s53--ed keep working.
+toc.slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.quotes.callouts = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]

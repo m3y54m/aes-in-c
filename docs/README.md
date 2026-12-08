@@ -1,6 +1,6 @@
 # Learn AES Step by Step
 
-This folder is a small course on the **Advanced Encryption Standard (AES)**. It starts from "what is encryption?", builds a complete, working AES implementation in C that you can run, trace and test, and then turns it into something closer to what real systems use: modes of operation for whole messages, authenticated encryption and constant-time code.
+This is a small course on the **Advanced Encryption Standard (AES)**. It starts from "what is encryption?", builds a complete, working AES implementation in C that you can run, trace and test, and then turns it into something closer to what real systems use: modes of operation for whole messages, authenticated encryption and constant-time code.
 
 > [!CAUTION]
 > The code in this repository is for **learning only**. Do not use it to protect real data. [Chapter 17](17-using-aes-safely.md) explains why, and what to use instead.

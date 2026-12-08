@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/m3y54m/aes-in-c/actions/workflows/ci.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/ci.yml)
 [![Static Analysis](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml)
+[![Website](https://github.com/m3y54m/aes-in-c/actions/workflows/pages.yml/badge.svg)](https://m3y54m.github.io/aes-in-c/)
 
 [![Animation: the text "Two One Nine Two" is loaded into the AES state, goes through ten rounds of SubBytes, ShiftRows, MixColumns and AddRoundKey, and comes out as ciphertext](docs/images/aes-hero.gif)](docs/README.md)
 
@@ -14,7 +15,7 @@ Every building block lives in its own short source file, has its own chapter, an
 
 ## Start learning
 
-👉 **[Open the course](docs/README.md)**
+👉 **[Read the course on its website](https://m3y54m.github.io/aes-in-c/)**, with navigation and search, on any screen size, or **[read it here on GitHub](docs/README.md)**.
 
 The course includes short [animated illustrations](animations/README.md) of
 the AES building blocks, alongside static diagrams and worked examples.
@@ -125,6 +126,7 @@ The source code is organised so that **each file matches one chapter** of the co
 .
 ├── docs/                     The course (start at docs/README.md)
 │   └── images/               SVG diagrams, animated GIFs, the diagram generator and its fonts
+├── site/                     The course website: Zensical configuration and site/prepare.py
 ├── animations/               Manim source for the animated GIFs (Python, managed with uv)
 ├── include/
 │   └── aes.h                 Public API: one block, the key context, and the modes of operation
@@ -147,7 +149,7 @@ The source code is organised so that **each file matches one chapter** of the co
 │   ├── aes_trace.c           Prints the state after every step of every round
 │   └── aes_modes.c           Demonstrates what each mode of operation protects against
 ├── .github/
-│   ├── workflows/            CI: build and test, sanitizers, docs, static analysis, animations
+│   ├── workflows/            CI: build and test, sanitizers, docs, static analysis, animations, website
 │   ├── actions/setup-llvm/   Installs the pinned Clang/LLVM version used by CI
 │   └── scripts/              check_docs.py: finds broken links in the Markdown files
 ├── tests/
@@ -176,6 +178,7 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 | | Clang Static Analyzer | Bugs found by simulating every path through the code |
 | | Ruff | The Python helper scripts are consistently formatted and free of common mistakes |
 | [Animations](.github/workflows/animations.yml) | Check and render | The animations show the bytes the C code really computes (runs only when they or the C code change) |
+| [Website](.github/workflows/pages.yml) | Build and deploy | The course in `docs/` becomes the [website](https://m3y54m.github.io/aes-in-c/), with every link and anchor checked; pushes to `main` publish it on GitHub Pages |
 
 ## Development environment
 
@@ -201,6 +204,7 @@ mise tasks               # list everything you can run
 | `mise run analyze` | Clang Static Analyzer, with an HTML report in `build-analyzer/report` |
 | `mise run docs` | Check links and that the SVG diagrams are up to date |
 | `mise run test:animations` / `mise run render` | Check the animation data / render the GIFs |
+| `mise run site` / `mise run site:serve` | Build the course website into `site/public/` / preview it on http://localhost:8000 |
 | `mise run check` | Everything CI checks, in parallel |
 
 On other systems, install Clang 21 (or set `CC` and `LLVM_VERSION` to the versions you have),

@@ -2,6 +2,10 @@
 /build/
 /build-*/
 
+# The website: content copied from docs/ by site/prepare.py, and the built pages
+/site/content/
+/site/public/
+
 # Python environment and caches
 .venv/
 __pycache__/

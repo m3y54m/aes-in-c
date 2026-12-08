@@ -1,0 +1,9 @@
+[project]
+name = "aes-course-site"
+version = "0.1.0"
+description = "Builds the AES course in docs/ into a website with Zensical"
+requires-python = ">=3.11"
+dependencies = ["zensical==0.1.6"]
+
+[tool.uv]
+package = false
