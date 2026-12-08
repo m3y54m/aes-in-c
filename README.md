@@ -3,6 +3,8 @@
 [![CI](https://github.com/m3y54m/aes-in-c/actions/workflows/ci.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/ci.yml)
 [![Static Analysis](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/m3y54m/aes-in-c/actions/workflows/static-analysis.yml)
 
+[![Animation: the text "Two One Nine Two" is loaded into the AES state, goes through ten rounds of SubBytes, ShiftRows, MixColumns and AddRoundKey, and comes out as ciphertext](docs/images/aes-hero.gif)](docs/README.md)
+
 A small, readable implementation of the **Advanced Encryption Standard (AES)** in C, together with a **step-by-step course** that explains every part of the algorithm, from "what is encryption?" to the finite field math behind the S-box.
 
 Every building block of AES lives in its own short source file, has its own chapter, and is tested against the numbers printed in the official standard (FIPS-197). A tracing tool prints the state after every single step, so you can watch AES work.

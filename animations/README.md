@@ -11,6 +11,7 @@ the C `aes_trace` program, which checks the final result against
 
 | Animation | Course section |
 |-----------|----------------|
+| [The whole cipher (README banner)](../docs/images/aes-hero.gif) | [Main README](../README.md) and [Encryption](../docs/10-encryption.md) |
 | [State mapping](../docs/images/animated-state-mapping.gif) | [Bytes and the state](../docs/03-bytes-and-the-state.md#the-state-16-bytes-as-a-44-grid) |
 | [SubBytes](../docs/images/animated-subbytes.gif) | [SubBytes](../docs/05-subbytes.md#how-replace-every-byte-using-a-table) |
 | [ShiftRows](../docs/images/animated-shiftrows.gif) | [ShiftRows](../docs/06-shiftrows.md#how-rotate-each-row) |
@@ -25,7 +26,7 @@ everything below on Debian and Ubuntu), from the repository root:
 
 ```sh
 mise run test:animations   # check the animation data against the C trace program
-mise run render            # render all six GIFs into docs/images/
+mise run render            # render all seven GIFs into docs/images/
 ```
 
 The Python environment is managed by [uv](https://docs.astral.sh/uv/): it lives in
@@ -43,12 +44,20 @@ smaller. On other platforms, see the
 [Manim installation guide](https://docs.manim.community/en/stable/installation.html).
 These scenes do not require LaTeX.
 
-[render.sh](render.sh) renders the six scenes in parallel as lossless 960×480
-clips at 25 frames per second under `build/manim/`, with one log file per scene,
-and uses FFmpeg to create optimized GIFs. Each animation ends on the same frame
-it starts with, so the loop is seamless. They play automatically, without audio
-or playback controls. The surrounding text and SVG diagrams explain the same
-concepts for readers who prefer static content.
+The scenes live in [aes_steps.py](aes_steps.py) (one per course step) and
+[hero.py](hero.py) (the README banner, which runs the whole cipher: round 1 step
+by step, rounds 2 to 9 quickly, and the final round without MixColumns). Both
+use the palette, fonts and tiles from [style.py](style.py).
+
+[render.sh](render.sh) renders all scenes in parallel as lossless clips under
+`build/manim/`, with one log file per scene, and uses FFmpeg to create
+optimized GIFs. The step animations are 1920×960 at 25 frames per second: twice
+the width of a documentation page, so they stay sharp on high-density screens.
+The banner is 1680×700 at 20 frames per second, which keeps the longer GIF
+small. Each animation ends on the same frame it starts with, so the loop is
+seamless. They play automatically, without audio or playback controls. The
+surrounding text and SVG diagrams explain the same concepts for readers who
+prefer static content.
 
 These are educational illustrations of a raw block, not a safe way to encrypt
 a real message; see [chapter 12](../docs/12-using-aes-safely.md).

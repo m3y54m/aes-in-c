@@ -24,15 +24,20 @@ fi
 # Install the locked environment once, before the parallel renders start.
 uv sync --project animations --locked --quiet
 
+# render MODULE SCENE WIDTHxHEIGHT FPS OUTPUT
 render() {
-  scene=$1
-  output=$2
+  module=$1
+  scene=$2
+  size=$3
+  fps=$4
+  output=$5
   media="build/manim/$scene"
+  rm -rf "$media"
   # Lossless RGB clips keep colours exact and still frames identical, which keeps the GIFs small.
-  uv run --project animations --locked --no-sync manim --format mp4 -r 960,480 --fps 25 \
+  uv run --project animations --locked --no-sync manim --format mp4 -r "${size%x*},${size#*x}" --fps "$fps" \
     --video-codec libx264rgb --pixel-format rgb24 --encoder-option crf=0 \
-    --media_dir "$media" animations/aes_steps.py "$scene"
-  ffmpeg -v error -y -i "$media/videos/aes_steps/480p25/$scene.mp4" \
+    --media_dir "$media" "animations/$module.py" "$scene"
+  ffmpeg -v error -y -i "$(find "$media/videos" -name "$scene.mp4")" \
     -filter_complex '[0:v]split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle' \
     -loop 0 "docs/images/$output.gif"
   if command -v gifsicle >/dev/null; then
@@ -40,17 +45,23 @@ render() {
   fi
 }
 
+# The step animations are 2:1 at twice the width of a documentation page, so
+# they stay sharp on high-density screens. The README banner is wider (12:5)
+# and runs at 20 frames per second to keep its longer GIF small.
 mkdir -p build/manim
 pids=""
 for job in \
-  StateMapping:animated-state-mapping \
-  SubBytes:animated-subbytes \
-  ShiftRows:animated-shiftrows \
-  MixColumns:animated-mixcolumns \
-  AddRoundKey:animated-addroundkey \
-  KeyExpansion:animated-key-expansion; do
-  scene=${job%%:*}
-  render "$scene" "${job#*:}" > "build/manim/$scene.log" 2>&1 &
+  hero:Hero:1680x700:20:aes-hero \
+  aes_steps:StateMapping:1920x960:25:animated-state-mapping \
+  aes_steps:SubBytes:1920x960:25:animated-subbytes \
+  aes_steps:ShiftRows:1920x960:25:animated-shiftrows \
+  aes_steps:MixColumns:1920x960:25:animated-mixcolumns \
+  aes_steps:AddRoundKey:1920x960:25:animated-addroundkey \
+  aes_steps:KeyExpansion:1920x960:25:animated-key-expansion; do
+  IFS=: read -r module scene size fps output <<EOF_JOB
+$job
+EOF_JOB
+  render "$module" "$scene" "$size" "$fps" "$output" > "build/manim/$scene.log" 2>&1 &
   pids="$pids $!:$scene"
 done
 
