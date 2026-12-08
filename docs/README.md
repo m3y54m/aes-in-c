@@ -47,7 +47,11 @@ Every chapter covers **one idea** and follows the same pattern:
 - Comfort with binary and hexadecimal numbers helps, but [chapter 3](03-bytes-and-the-state.md) gives a refresher.
 - No prior cryptography or advanced math is needed.
 
-## Your two best tools
+## Learning tools
+
+**Animated illustrations** appear alongside the relevant chapters' static
+diagrams. The [animation source and rendering guide](../animations/README.md)
+explain how to reproduce them.
 
 **The trace program** prints the 4×4 state after every single step of every round:
 

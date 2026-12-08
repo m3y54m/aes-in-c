@@ -9,6 +9,7 @@ min_version = "2026.12.0"
 [tools]
 cmake = "4.2"
 ruff = "0.17.6"
+uv = "0.13.13"
 
 # Defaults that can be overridden from the environment, e.g. `CC=gcc mise run test`.
 [env]
@@ -25,10 +26,19 @@ CC = "{{ get_env(name='CC', default='clang-21') }}"
 "apt:clang-tools-21" = "latest"
 "apt:python3" = "latest"
 "apt:xxd" = "latest"
+# Only needed to render the animations.
+"apt:ffmpeg" = "latest"
+"apt:fonts-inter" = "latest"
+"apt:fonts-jetbrains-mono" = "latest"
+"apt:gifsicle" = "latest"
+"apt:libcairo2-dev" = "latest"
+"apt:libpango1.0-dev" = "latest"
+"apt:pkg-config" = "latest"
+"apt:python3-dev" = "latest"
 
 [tasks.bootstrap]
 description = "Prepare the project (runs last in `mise bootstrap`)"
-run = "cmake --preset debug"
+run = ["cmake --preset debug", "uv sync --project animations --locked"]
 
 # --- Build and test -----------------------------------------------------------
 
@@ -92,7 +102,7 @@ run = [
   "scan-build-$LLVM_VERSION -o build-analyzer/report --status-bugs --use-cc=clang-$LLVM_VERSION cmake --build --preset analyzer",
 ]
 
-# --- Documentation ------------------------------------------------------------
+# --- Documentation and animations ---------------------------------------------
 
 [tasks.docs]
 description = "Check Markdown links and that the SVG diagrams are up to date"
@@ -102,8 +112,18 @@ run = [
   "git diff --exit-code --stat -- 'docs/images/*.svg'",
 ]
 
+[tasks."test:animations"]
+description = "Check the animation data against the C trace program"
+depends = ["build"]
+run = "uv run --project animations --locked python -m unittest discover -s animations -p 'test_*.py'"
+
+[tasks.render]
+description = "Render the animated GIFs into docs/images/"
+depends = ["build"]
+run = "sh animations/render.sh"
+
 # --- Everything ---------------------------------------------------------------
 
 [tasks.check]
 description = "Run every check that CI runs"
-depends = ["test", "release", "sanitize", "lint", "analyze", "docs"]
+depends = ["test", "release", "sanitize", "lint", "analyze", "docs", "test:animations"]

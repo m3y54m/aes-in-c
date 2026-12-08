@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the Markdown documentation for broken local links.
 
-For every README.md and docs/*.md file this verifies that:
+For README.md, animations/README.md and every docs/*.md file this verifies that:
   - each relative link or image points to a file that exists,
   - each #anchor points to a heading that exists in the target file,
   - every ``` code fence is closed.
@@ -36,7 +36,7 @@ def heading_anchors(path):
 
 
 def main():
-    files = ["README.md"] + sorted(glob.glob("docs/*.md"))
+    files = ["README.md", "animations/README.md"] + sorted(glob.glob("docs/*.md"))
     errors = []
     for md in files:
         text = open(md, encoding="utf-8").read()

@@ -2,6 +2,10 @@
 /build/
 /build-*/
 
+# Python environment and caches
+.venv/
+__pycache__/
+
 # Editor and local tool settings
 .vscode/
 .idea/

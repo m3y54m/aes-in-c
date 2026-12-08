@@ -28,6 +28,11 @@ The same operation is applied independently to each of the 4 columns.
 
 ![MixColumns multiplies a column by a fixed matrix; every output byte depends on all four input bytes](images/mixcolumns.svg)
 
+In the text example, the highlighted first column becomes `ba 75 f4 7a`;
+the other columns are mixed independently:
+
+![Animation: each state column is mixed into four new bytes](images/animated-mixcolumns.gif)
+
 > [!NOTE]
 > Each row of the matrix is the row above rotated one position to the right. That is because FIPS-197 actually defines MixColumns as multiplying the column, viewed as a polynomial, by the fixed polynomial `a(x) = {03}x³ + {01}x² + {01}x + {02}` modulo `x⁴ + 1`. The matrix is just a convenient way to write that.
 

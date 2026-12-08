@@ -46,6 +46,11 @@ s[r][c] = S-box[ s[r][c] ]
 
 ![SubBytes looks up every byte of the state in the S-box, e.g. S(19) = d4](images/subbytes.svg)
 
+In the course's text example, the first round starts with `00`, so the S-box
+replaces it with `63`; the other bytes are replaced in the same way:
+
+![Animation: the state bytes are replaced in place by their S-box values](images/animated-subbytes.gif)
+
 ### Reading the S-box table
 
 Split the input byte into two hex digits: the **first digit selects the row**, the **second digit selects the column**. For example `{53}` → row `5`, column `3` → **`{ed}`**.

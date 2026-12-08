@@ -72,6 +72,10 @@ if (err != AES_SUCCESS)
 
 ## Following one block through AES
 
+The [animated illustrations](../animations/README.md) show the individual
+steps using the `Two One Nine Two` example. The FIPS-197 trace below follows
+the same steps with a different plaintext and key.
+
 Run the trace program with no arguments. It encrypts the example from FIPS-197 Appendix B and prints every intermediate state, so you can compare it line by line with the standard:
 
 ```sh

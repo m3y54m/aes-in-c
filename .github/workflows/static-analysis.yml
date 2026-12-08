@@ -152,7 +152,7 @@ jobs:
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           ## Why lint the Python scripts?
 
-          The diagrams and the documentation check are generated or checked by
+          The diagrams, the animations and the documentation check are generated or checked by
           small Python scripts. [Ruff](https://docs.astral.sh/ruff/) keeps them consistently
           formatted and catches common mistakes. The rules are in
           [`ruff.toml`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/ruff.toml).

@@ -14,6 +14,9 @@ Every building block of AES lives in its own short source file, has its own chap
 
 👉 **[Open the course](docs/README.md)**
 
+The course includes short [animated illustrations](animations/README.md) of
+the AES building blocks, alongside static diagrams and worked examples.
+
 | Part | Chapters |
 |------|----------|
 | **I. Foundations** | [1. Cryptography basics](docs/01-cryptography-basics.md) · [2. AES at a glance](docs/02-aes-at-a-glance.md) · [3. Bytes, words and the state](docs/03-bytes-and-the-state.md) · [4. Finite field math](docs/04-finite-field-math.md) |
@@ -75,7 +78,8 @@ The source code is organised so that **each file matches one chapter** of the co
 ```
 .
 ├── docs/                     The course (start at docs/README.md)
-│   └── images/               SVG diagrams and the script that generates them
+│   └── images/               SVG diagrams, animated GIFs and the diagram generator
+├── animations/               Manim source for the animated GIFs (Python, managed with uv)
 ├── include/
 │   └── aes.h                 Public API: aes_encrypt(), aes_decrypt(), aes_expand_key()
 ├── src/
@@ -90,7 +94,7 @@ The source code is organised so that **each file matches one chapter** of the co
 ├── examples/
 │   └── aes_trace.c           Prints the state after every step of every round
 ├── .github/
-│   ├── workflows/            CI: build and test, sanitizers, docs, static analysis
+│   ├── workflows/            CI: build and test, sanitizers, docs, static analysis, animations
 │   ├── actions/setup-llvm/   Installs the pinned Clang/LLVM version used by CI
 │   └── scripts/              check_docs.py: finds broken links in the Markdown files
 ├── tests/
@@ -116,6 +120,7 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 | | clang-tidy | Known bug patterns, configured (with reasons) in [.clang-tidy](.clang-tidy) |
 | | Clang Static Analyzer | Bugs found by simulating every path through the code |
 | | Ruff | The Python helper scripts are consistently formatted and free of common mistakes |
+| [Animations](.github/workflows/animations.yml) | Check and render | The animations show the bytes the C code really computes (runs only when they or the C code change) |
 
 ## Development environment
 
@@ -126,7 +131,7 @@ then from the repository root:
 ```sh
 mise trust               # allow mise to read this project's mise.toml
 mise bootstrap           # Debian/Ubuntu: install Clang 21 and the other system packages,
-                         # then the pinned CMake and Ruff, then prepare the build
+                         # then the pinned CMake, uv and Ruff, then prepare the build
 mise tasks               # list everything you can run
 ```
 
@@ -139,10 +144,12 @@ mise tasks               # list everything you can run
 | `mise run lint` | clang-format check, clang-tidy and Ruff |
 | `mise run analyze` | Clang Static Analyzer, with an HTML report in `build-analyzer/report` |
 | `mise run docs` | Check links and that the SVG diagrams are up to date |
+| `mise run test:animations` / `mise run render` | Check the animation data / render the GIFs |
 | `mise run check` | Everything CI checks, in parallel |
 
-On other systems, install Clang 21 (or set `CC` and `LLVM_VERSION` to the versions you have)
-and Python 3, then run `mise install` instead of `mise bootstrap`. Without mise, the plain CMake
+On other systems, install Clang 21 (or set `CC` and `LLVM_VERSION` to the versions you have),
+Python 3 and, for the animations, the packages listed in [animations/README.md](animations/README.md),
+then run `mise install` instead of `mise bootstrap`. Without mise, the plain CMake
 commands from the [quick start](#quick-start) work with the presets in [CMakePresets.json](CMakePresets.json).
 
 ## Credits

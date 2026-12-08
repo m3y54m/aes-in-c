@@ -21,6 +21,11 @@ s'[r][c] = s[r][c] ⊕ k[r][c]
 
 ![AddRoundKey XORs every byte of the state with the matching byte of the round key, e.g. 04 XOR a0 = a4](images/addroundkey.svg)
 
+Here the text example's initial state is XORed with round key 0. For the
+top-left bytes, `54 XOR 54 = 00`:
+
+![Animation: the initial state is XORed with round key zero to form a new state](images/animated-addroundkey.gif)
+
 Equivalently, column `c` of the state is XORed with **word** `w[4·round + c]` of the expanded key.
 
 ## Why XOR?

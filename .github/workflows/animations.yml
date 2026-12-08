@@ -1,0 +1,87 @@
+# Checks and renders the animated GIFs used in the course.
+#
+# Only runs when the animations, or the C code whose output they show, change.
+name: Animations
+
+on:
+  push:
+    branches: [main, master]
+    paths: &animation-paths
+      - "animations/**"
+      - "examples/aes_trace.c"
+      - "include/**"
+      - "src/**"
+      - "mise.toml"
+      - "CMakePresets.json"
+      - ".github/workflows/animations.yml"
+  pull_request:
+    branches: [main, master]
+    paths: *animation-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Check and render the animations
+    runs-on: ubuntu-24.04
+    env:
+      # The trace program only needs a C compiler; GCC is preinstalled.
+      CC: gcc
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install Cairo, Pango, FFmpeg and the fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg fonts-inter fonts-jetbrains-mono gifsicle libcairo2-dev libpango1.0-dev pkg-config
+
+      # Installs CMake and uv at the versions pinned in mise.toml.
+      - name: Install tools with mise
+        uses: jdx/mise-action@v5
+        with:
+          install_args: cmake uv
+
+      # Built packages (pycairo, manimpango) are cached, so later runs skip compiling them.
+      - name: Cache uv packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('animations/uv.lock', 'animations/.python-version') }}
+
+      - name: Check the animation data against the C trace
+        run: mise run test:animations
+
+      - name: Render the GIFs
+        run: mise run render
+
+      - name: Upload the GIFs for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: animated-gifs
+          path: docs/images/animated-*.gif
+
+      - name: Keep the uv cache small
+        if: always()
+        run: uv cache prune --ci
+
+      - name: Explain this job
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## Animations
+
+          The GIFs in `docs/images/animated-*.gif` are rendered with [Manim](https://www.manim.community/)
+          from [`animations/aes_steps.py`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/animations/aes_steps.py),
+          using bytes printed by the `aes_trace` program. This job checks that data, renders every
+          scene and attaches the GIFs as the `animated-gifs` artifact so changes can be reviewed.
+          Font versions differ between systems, so the committed GIFs are rendered locally with
+          `mise run render`.
+          EOF

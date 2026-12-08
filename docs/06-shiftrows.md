@@ -22,6 +22,11 @@ ShiftRows rotates (cyclically shifts) each row of the state to the left. **Row `
 
 ![ShiftRows rotates row r by r positions; colours show the original column of each byte](images/shiftrows.svg)
 
+In this animated example, colors track the original columns as bytes wrap
+around to the right:
+
+![Animation: state rows rotate left by zero, one, two, and three positions](images/animated-shiftrows.gif)
+
 As a formula: **`s'[r][c] = s[r][(c + r) mod 4]`**.
 
 ## Why: mixing *between* columns

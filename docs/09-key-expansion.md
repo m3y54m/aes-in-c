@@ -91,6 +91,11 @@ round key 2    w4 ⊕ g(w7)        w5 ⊕ w8         w6 ⊕ w9         w7 ⊕ w1
 
 Read it as: **every word = the word directly above it ⊕ the word to its left**. Only the first word of each row has no left neighbour, so it uses the scrambled last word of the row above instead. It's like a knitting pattern where every stitch is tied to the stitch above and the stitch before it.
 
+For the course's text key, this animation computes `g(w3)` step by step and
+then builds each word of round key 1:
+
+![Animation: g transforms the last word, which is XORed with the first word to begin round key one](images/animated-key-expansion.gif)
+
 ### Example: one key bit spreads through the round keys
 
 Compare the all-zero key with a key whose very last bit is 1. Counting how many of the 16 bytes differ in each round key:
