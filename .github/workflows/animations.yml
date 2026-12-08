@@ -62,12 +62,6 @@ jobs:
       - name: Render the GIFs
         run: mise run render
 
-      - name: Upload the GIFs for review
-        uses: actions/upload-artifact@v7
-        with:
-          name: animated-gifs
-          path: docs/images/animated-*.gif
-
       - name: Keep the uv cache small
         if: always()
         run: uv cache prune --ci
@@ -80,8 +74,8 @@ jobs:
 
           The GIFs in `docs/images/animated-*.gif` are rendered with [Manim](https://www.manim.community/)
           from [`animations/aes_steps.py`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/animations/aes_steps.py),
-          using bytes printed by the `aes_trace` program. This job checks that data, renders every
-          scene and attaches the GIFs as the `animated-gifs` artifact so changes can be reviewed.
+          using bytes printed by the `aes_trace` program. This job checks that data and renders
+          every scene to verify that the animations can be built.
           Font versions differ between systems, so the committed GIFs are rendered locally with
           `mise run render`.
           EOF
