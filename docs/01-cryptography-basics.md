@@ -66,7 +66,7 @@ AES_Decrypt(key, 16-byte block) -> 16-byte block
 
 The name says it all: the block is the cipher's **indivisible unit**. AES does not encrypt the 16 bytes one after another; it mixes them all together, so every bit of the ciphertext block depends on every bit of the plaintext block (see [confusion and diffusion](#confusion-and-diffusion) below). That is why you cannot encrypt only part of a block, and why changing a single byte changes the whole block. A stream cipher is different: each output byte is just the matching input byte XORed with the next byte of a keystream generated from the key, so it can stop after any byte.
 
-Encrypting longer messages requires a **mode of operation** that applies the block cipher many times in a careful way. That is the topic of [chapter 17](17-using-aes-safely.md).
+Encrypting longer messages requires a **mode of operation** that applies the block cipher many times in a careful way. That is the topic of [chapter 12](12-modes-and-ecb.md) and the chapters after it.
 
 A useful mental model: for a fixed key, a block cipher is a giant **lookup table** with 2¹²⁸ entries that maps every possible 16-byte block to a different 16-byte block, in an order that looks completely random. Each key selects a different table. Of course nobody can store such a table; AES computes the entry you need on the fly.
 

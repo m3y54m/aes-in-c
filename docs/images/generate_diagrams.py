@@ -16,6 +16,8 @@ embeds small subsets of the fonts it uses (see fonts/subset_fonts.py).
 
 import base64
 import os
+import struct
+import zlib
 from itertools import pairwise
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -122,6 +124,29 @@ def encrypt_trace(key, pt):
         s = add_round_key(s, round_key(w, rnd))
         states.append(s)
     return states
+
+
+def encrypt_block(key, block):
+    return bytes(state_bytes(encrypt_trace(key, block)[-1]))
+
+
+def ecb_encrypt(key, data):
+    cache = {}  # ECB maps equal blocks to equal blocks, so each distinct block is encrypted once
+    out = b""
+    for i in range(0, len(data), 16):
+        block = data[i : i + 16]
+        if block not in cache:
+            cache[block] = encrypt_block(key, block)
+        out += cache[block]
+    return out
+
+
+def cbc_encrypt(key, iv, data):
+    out, prev = b"", iv
+    for i in range(0, len(data), 16):
+        prev = encrypt_block(key, bytes(a ^ b for a, b in zip(data[i : i + 16], prev, strict=True)))
+        out += prev
+    return out
 
 
 def h(b):
@@ -305,6 +330,13 @@ class Svg:
                 )
         return cols * cell, rows * cell
 
+    def png(self, x, y, w, h, data):
+        """Embeds a PNG image, drawn with sharp (not blurred) pixels."""
+        uri = "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+        self.items.append(
+            f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="{uri}" style="image-rendering:pixelated"/>'
+        )
+
     def save(self, name):
         defs = "".join(
             f'<marker id="{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" '
@@ -326,6 +358,24 @@ class Svg:
         with open(os.path.join(OUT_DIR, name), "w", encoding="utf-8") as f:
             f.write(svg)
         print("wrote", name)
+
+
+def png_bytes(width, height, pixels, palette):
+    """Encodes a palette PNG (one byte per pixel) with the standard library only."""
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 3, 0, 0, 0)
+    rows = b"".join(b"\0" + bytes(pixels[y * width : (y + 1) * width]) for y in range(height))
+    plte = b"".join(bytes.fromhex(c.lstrip("#")) for c in palette)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"PLTE", plte)
+        + chunk(b"IDAT", zlib.compress(rows, 9))
+        + chunk(b"IEND", b"")
+    )
 
 
 def _font_data(name):
@@ -1059,7 +1109,7 @@ def mode_ecb():
 
 @diagram
 def mode_cbc():
-    """Chapter 12: CBC chains every block to the previous ciphertext."""
+    """Chapter 13: CBC chains every block to the previous ciphertext."""
     svg = Svg(760, 290)
     svg.text(380, 22, "CBC: each block is XORed with the previous ciphertext first", size=15, weight="bold")
     svg.rect(30, 110, 70, 36, NEUTRAL_FILL, FAINT)
@@ -1087,7 +1137,7 @@ def mode_cbc():
 
 @diagram
 def mode_ctr():
-    """Chapter 12: CTR encrypts a counter to make a keystream, then XORs it with the data."""
+    """Chapter 14: CTR encrypts a counter to make a keystream, then XORs it with the data."""
     svg = Svg(760, 310)
     svg.text(380, 22, "CTR: encrypt a counter, XOR the result (keystream) with the data", size=15, weight="bold")
     for i in range(3):
@@ -1107,6 +1157,60 @@ def mode_ctr():
         svg.text(cx, 260, f"C{i + 1}", size=14, weight="bold")
     svg.text(380, 296, "Never reuse a nonce with the same key: the keystream would repeat.", size=13, fill=KEY_STROKE)
     svg.save("mode-ctr.svg")
+
+
+def padlock_image(width=96, height=64):
+    """A simple padlock: one byte per pixel, 0xe0 for the background and 0x30 for the lock."""
+    bg, ink = 0xE0, 0x30
+    pixels = []
+    for y in range(height):
+        for x in range(width):
+            dx, dy = x - 47.5, y - 27.5
+            ring = 9 <= (dx * dx + dy * dy) ** 0.5 <= 14 and y <= 28
+            legs = (33.5 <= x <= 38.5 or 56.5 <= x <= 61.5) and 27 <= y <= 30
+            body = 30 <= x <= 65 and 30 <= y <= 57
+            keyhole = ((x - 47.5) ** 2 + (y - 40.5) ** 2 <= 9) or (46.5 <= x <= 48.5 and 40 <= y <= 50)
+            pixels.append(ink if (ring or legs or body) and not keyhole else bg)
+    return width, height, bytes(pixels)
+
+
+@diagram
+def ecb_image():
+    """Chapter 12: an image encrypted with ECB still shows its outline; with CBC it does not."""
+    width, height, image = padlock_image()
+    # One palette for all three pictures: byte 0 is dark ink, byte 255 a light blue.
+    dark, light = (0x1E, 0x29, 0x3B), (0xE0, 0xF2, 0xFE)
+    palette = [
+        "#" + "".join(f"{round(lo + (hi - lo) * i / 255):02x}" for lo, hi in zip(dark, light, strict=True))
+        for i in range(256)
+    ]
+    pictures = [
+        ("Original image", image),
+        ("Encrypted with ECB", ecb_encrypt(TEXT_KEY, image)),
+        ("Encrypted with CBC", cbc_encrypt(TEXT_KEY, bytes(range(16)), image)),
+    ]
+    scale, gap = 2, 36
+    svg = Svg(3 * width * scale + 4 * gap, height * scale + 104)
+    for i, (title, data) in enumerate(pictures):
+        x = gap + i * (width * scale + gap)
+        svg.text(x + width * scale / 2, 28, title, size=14, weight="bold")
+        svg.rect(x - 3, 47, width * scale + 6, height * scale + 6, "white", SLOT_STROKE, rx=6, sw=1.5)
+        svg.png(x, 50, width * scale, height * scale, png_bytes(width, height, data, palette))
+    svg.text(
+        svg.w / 2,
+        height * scale + 76,
+        "Each pixel is one byte and every row of 96 pixels holds 6 AES blocks.",
+        size=13,
+        fill=MUTED,
+    )
+    svg.text(
+        svg.w / 2,
+        height * scale + 94,
+        "ECB turns equal blocks into equal blocks, so the padlock is still visible.",
+        size=13,
+        fill=MUTED,
+    )
+    svg.save("ecb-image.svg")
 
 
 # DIAGRAMS-BELOW

@@ -11,7 +11,14 @@
  *   mix_columns.c    -> docs/07-mixcolumns.md
  *   add_round_key.c  -> docs/08-addroundkey.md
  *   key_expansion.c  -> docs/09-key-expansion.md
- *   aes.c            -> docs/10-encryption.md and docs/11-decryption.md
+ *   aes.c            -> docs/10-encryption.md, docs/11-decryption.md and the
+ *                       key context of docs/12-modes-and-ecb.md
+ *   mode_ecb.c       -> docs/12-modes-and-ecb.md
+ *   mode_cbc.c       -> docs/13-cbc-and-padding.md
+ *   padding.c        -> docs/13-cbc-and-padding.md
+ *   mode_ctr.c       -> docs/14-ctr.md
+ *   mode_gcm.c       -> docs/15-gcm.md
+ *   constant_time.c  -> docs/16-constant-time.md
  *
  * This header is NOT part of the public API (see include/aes.h). It is used
  * internally, by the unit tests and by the tracing example.
@@ -26,6 +33,12 @@
 
 /** @brief Number of bytes in a 32-bit word (one column of the state). */
 #define AES_WORD_SIZE 4
+
+/**
+ * @brief Overwrites memory with zeros in a way the compiler may not optimise away.
+ * @details Key material and keystream should not be left lying around in memory after use.
+ */
+void aes_secure_zero(void* ptr, size_t n);
 
 /* ============================================================================
  * Chapter 3: The state

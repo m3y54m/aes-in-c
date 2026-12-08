@@ -15,7 +15,8 @@
 | **Ciphertext** | The encrypted output. | [1](01-cryptography-basics.md) |
 | **Confusion** | Making the relationship between key and ciphertext complex. Provided by SubBytes. | [1](01-cryptography-basics.md) |
 | **Diffusion** | Spreading the influence of each input bit over the whole output. Provided by ShiftRows and MixColumns. | [1](01-cryptography-basics.md) |
-| **ECB, CBC, CTR, GCM** | Modes of operation for encrypting more than one block. | [17](17-using-aes-safely.md) |
+| **ECB** | Electronic Codebook mode: every block encrypted on its own. Leaks repeated blocks; never use it for real data. | [12](12-modes-and-ecb.md) |
+| **ECB, CBC, CTR, GCM** | Modes of operation for encrypting more than one block. | [12](12-modes-and-ecb.md) |
 | **Expanded key / key schedule** | All round keys concatenated: 176, 208 or 240 bytes. | [9](09-key-expansion.md) |
 | **FIPS-197** | The official AES standard published by NIST. | [2](02-aes-at-a-glance.md) |
 | **GF(2⁸)** | The finite field with 256 elements used by AES. Addition is XOR, multiplication is polynomial multiplication modulo `x⁸+x⁴+x³+x+1`. | [4](04-finite-field-math.md) |

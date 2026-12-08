@@ -4,19 +4,18 @@
  *
  * @details Read docs/10-encryption.md and docs/11-decryption.md alongside
  * this file. The individual transformations are implemented in their own
- * files (see aes_internal.h).
+ * files (see aes_internal.h). The key context at the end of the file belongs
+ * to docs/12-modes-and-ecb.md.
  */
 
 #include "aes_internal.h"
 #include <stddef.h>
 #include <stdint.h>
 
-/**
- * @brief Overwrites memory with zeros in a way the compiler may not optimize away.
- * @details Key material should not be left lying around in memory after use.
- */
-static void secure_zero_memory(void* ptr, size_t n)
+void aes_secure_zero(void* ptr, size_t n)
 {
+    // Writing through a volatile pointer stops the compiler from removing the
+    // loop as a "dead store", even though the memory is never read again.
     volatile uint8_t* vptr = (volatile uint8_t*)ptr;
     while (n--)
         *vptr++ = 0;
@@ -82,41 +81,88 @@ static void inv_cipher(aes_state_t* state, const uint8_t* expanded_key, size_t n
     add_round_key(state, expanded_key);
 }
 
-typedef void (*cipher_fn)(aes_state_t* state, const uint8_t* expanded_key, size_t num_rounds);
+/* ============================================================================
+ * The key context: expand the key once, then encrypt many blocks
+ * ========================================================================= */
 
-/** @brief Shared driver for aes_encrypt() and aes_decrypt(). */
-static aes_error_t process_block(cipher_fn fn, const uint8_t* input, uint8_t* output, const uint8_t* key,
-                                 aes_key_size_t key_size)
+aes_error_t aes_init(aes_context_t* ctx, const uint8_t* key, aes_key_size_t key_size)
 {
-    if (!input || !output || !key)
+    if (!ctx || !key)
         return AES_ERROR_INVALID_ARGUMENT;
 
     const size_t num_rounds = aes_num_rounds(key_size);
     if (num_rounds == 0)
         return AES_ERROR_UNSUPPORTED_KEY_SIZE;
 
-    uint8_t      expanded_key[AES_MAX_EXPANDED_KEY_SIZE];
-    const size_t expanded_key_size = AES_BLOCK_SIZE * (num_rounds + 1);
-    aes_expand_key(expanded_key, key, key_size, expanded_key_size);
+    aes_expand_key(ctx->round_keys, key, key_size, AES_BLOCK_SIZE * (num_rounds + 1));
+    ctx->num_rounds = num_rounds;
+    return AES_SUCCESS;
+}
+
+typedef void (*cipher_fn)(aes_state_t* state, const uint8_t* expanded_key, size_t num_rounds);
+
+/** @brief Shared driver for aes_encrypt_block() and aes_decrypt_block(). */
+static aes_error_t process_block(cipher_fn fn, const aes_context_t* ctx, const uint8_t* input, uint8_t* output)
+{
+    if (!ctx || !input || !output || ctx->num_rounds == 0)
+        return AES_ERROR_INVALID_ARGUMENT;
 
     aes_state_t state;
     state_from_bytes(&state, input);
-    fn(&state, expanded_key, num_rounds);
+    fn(&state, ctx->round_keys, ctx->num_rounds);
     state_to_bytes(&state, output);
 
-    secure_zero_memory(expanded_key, sizeof(expanded_key));
-    secure_zero_memory(&state, sizeof(state));
+    aes_secure_zero(&state, sizeof(state));
     return AES_SUCCESS;
+}
+
+aes_error_t aes_encrypt_block(const aes_context_t* ctx, const uint8_t input[AES_BLOCK_SIZE],
+                              uint8_t output[AES_BLOCK_SIZE])
+{
+    return process_block(cipher, ctx, input, output);
+}
+
+aes_error_t aes_decrypt_block(const aes_context_t* ctx, const uint8_t input[AES_BLOCK_SIZE],
+                              uint8_t output[AES_BLOCK_SIZE])
+{
+    return process_block(inv_cipher, ctx, input, output);
+}
+
+void aes_clear(aes_context_t* ctx)
+{
+    if (!ctx)
+        return;
+    aes_secure_zero(ctx->round_keys, sizeof(ctx->round_keys));
+    ctx->num_rounds = 0;
+}
+
+/* ============================================================================
+ * One block, one key: expands the key, uses it once and wipes it again
+ * ========================================================================= */
+
+/** @brief Shared driver for aes_encrypt() and aes_decrypt(). */
+static aes_error_t one_shot(int encrypt, const uint8_t* input, uint8_t* output, const uint8_t* key,
+                            aes_key_size_t key_size)
+{
+    if (!input || !output)
+        return AES_ERROR_INVALID_ARGUMENT;
+
+    aes_context_t ctx;
+    aes_error_t   err = aes_init(&ctx, key, key_size);
+    if (err == AES_SUCCESS)
+        err = encrypt ? aes_encrypt_block(&ctx, input, output) : aes_decrypt_block(&ctx, input, output);
+    aes_clear(&ctx);
+    return err;
 }
 
 aes_error_t aes_encrypt(const uint8_t* plaintext, uint8_t* ciphertext, const uint8_t* key, aes_key_size_t key_size)
 {
-    return process_block(cipher, plaintext, ciphertext, key, key_size);
+    return one_shot(1, plaintext, ciphertext, key, key_size);
 }
 
 aes_error_t aes_decrypt(const uint8_t* ciphertext, uint8_t* plaintext, const uint8_t* key, aes_key_size_t key_size)
 {
-    return process_block(inv_cipher, ciphertext, plaintext, key, key_size);
+    return one_shot(0, ciphertext, plaintext, key, key_size);
 }
 
 const char* aes_error_to_string(aes_error_t error_code)
@@ -130,7 +176,13 @@ const char* aes_error_to_string(aes_error_t error_code)
         case AES_ERROR_MEMORY_ALLOCATION_FAILED:
             return "Memory allocation failed";
         case AES_ERROR_INVALID_ARGUMENT:
-            return "Invalid argument (NULL pointer)";
+            return "Invalid argument (NULL pointer or uninitialised context)";
+        case AES_ERROR_INVALID_LENGTH:
+            return "Invalid length";
+        case AES_ERROR_INVALID_PADDING:
+            return "Invalid padding";
+        case AES_ERROR_AUTHENTICATION_FAILED:
+            return "Authentication failed: the message or its tag was modified";
         default:
             return "An unknown error occurred";
     }

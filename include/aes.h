@@ -3,11 +3,16 @@
  * @brief Public API for a clean and simple AES implementation.
  *
  * @details This header defines the public interface for AES (Advanced
- * Encryption Standard) encryption and decryption. It supports key sizes of
- * 128, 192, and 256 bits and operates on 16-byte (128-bit) blocks. The
- * implementation is designed for clarity and correctness, NOT for production
- * use (it is not hardened against side-channel attacks and only processes a
- * single block; see docs/17-using-aes-safely.md).
+ * Encryption Standard). It supports key sizes of 128, 192, and 256 bits and
+ * offers, in the order of the course:
+ *
+ *   - single-block encryption and decryption (docs/10-encryption.md, docs/11-decryption.md),
+ *   - a key context that expands the key once (docs/12-modes-and-ecb.md),
+ *   - the ECB, CBC, CTR and GCM modes of operation, and PKCS#7 padding
+ *     (docs/12-modes-and-ecb.md to docs/15-gcm.md).
+ *
+ * The implementation is designed for clarity and correctness, NOT for
+ * production use; see docs/17-using-aes-safely.md.
  */
 
 #ifndef AES_H
@@ -48,7 +53,10 @@ typedef enum
     AES_SUCCESS = 0,                    /**< The operation completed successfully. */
     AES_ERROR_UNSUPPORTED_KEY_SIZE,     /**< The provided key size is not supported. */
     AES_ERROR_MEMORY_ALLOCATION_FAILED, /**< Reserved: the library no longer allocates memory. */
-    AES_ERROR_INVALID_ARGUMENT,         /**< A required pointer argument was NULL. */
+    AES_ERROR_INVALID_ARGUMENT,         /**< A required pointer was NULL, or a context was not initialised. */
+    AES_ERROR_INVALID_LENGTH,           /**< A length is not allowed, e.g. not a multiple of 16 bytes. */
+    AES_ERROR_INVALID_PADDING,          /**< The padding at the end of a decrypted message is malformed. */
+    AES_ERROR_AUTHENTICATION_FAILED,    /**< GCM: the tag does not match, so the message was modified. */
 } aes_error_t;
 
 /**
@@ -61,8 +69,20 @@ typedef enum
     AES_KEY_SIZE_256 = 32  /**< For 256-bit keys (32 bytes). */
 } aes_key_size_t;
 
+/**
+ * @brief An expanded key, ready to encrypt or decrypt any number of blocks.
+ *
+ * @details Fill it with aes_init() and wipe it with aes_clear() when done.
+ * See docs/12-modes-and-ecb.md.
+ */
+typedef struct
+{
+    uint8_t round_keys[AES_MAX_EXPANDED_KEY_SIZE]; /**< Round key i is round_keys[16 * i .. 16 * i + 15]. */
+    size_t  num_rounds;                            /**< Nr: 10, 12 or 14. 0 means "not initialised". */
+} aes_context_t;
+
 /* ============================================================================
- * Public API
+ * Public API: one block (chapters 9 to 11)
  * ========================================================================= */
 
 /**
@@ -101,6 +121,56 @@ aes_error_t aes_encrypt(const uint8_t* plaintext, uint8_t* ciphertext, const uin
  * @return AES_SUCCESS on success, or an appropriate aes_error_t on failure.
  */
 aes_error_t aes_decrypt(const uint8_t* ciphertext, uint8_t* plaintext, const uint8_t* key, aes_key_size_t key_size);
+
+/* ============================================================================
+ * Public API: the key context (chapter 12)
+ * ========================================================================= */
+
+/**
+ * @brief Expands a key once, so it can be used for many blocks.
+ *
+ * @param[out] ctx The context to fill.
+ * @param[in]  key A pointer to the AES key.
+ * @param[in]  key_size The size of the key (128, 192, or 256 bits).
+ * @return AES_SUCCESS, AES_ERROR_INVALID_ARGUMENT or AES_ERROR_UNSUPPORTED_KEY_SIZE.
+ */
+aes_error_t aes_init(aes_context_t* ctx, const uint8_t* key, aes_key_size_t key_size);
+
+/**
+ * @brief Encrypts one 16-byte block with an initialised context.
+ * @details input and output may point to the same buffer.
+ * @return AES_SUCCESS, or AES_ERROR_INVALID_ARGUMENT for NULL pointers or an uninitialised context.
+ */
+aes_error_t aes_encrypt_block(const aes_context_t* ctx, const uint8_t input[AES_BLOCK_SIZE],
+                              uint8_t output[AES_BLOCK_SIZE]);
+
+/**
+ * @brief Decrypts one 16-byte block with an initialised context.
+ * @details input and output may point to the same buffer.
+ * @return AES_SUCCESS, or AES_ERROR_INVALID_ARGUMENT for NULL pointers or an uninitialised context.
+ */
+aes_error_t aes_decrypt_block(const aes_context_t* ctx, const uint8_t input[AES_BLOCK_SIZE],
+                              uint8_t output[AES_BLOCK_SIZE]);
+
+/** @brief Overwrites the round keys with zeros and marks the context as uninitialised. */
+void aes_clear(aes_context_t* ctx);
+
+/* ============================================================================
+ * Public API: modes of operation (chapters 12 to 15)
+ *
+ * All modes take an initialised context. Unless noted otherwise, input and
+ * output may point to the same buffer (in-place operation).
+ * ========================================================================= */
+
+/**
+ * @brief ECB mode: encrypts every 16-byte block on its own. Do not use it for real data (chapter 12).
+ * @param[in] length Must be a multiple of 16 bytes.
+ * @return AES_SUCCESS, AES_ERROR_INVALID_ARGUMENT or AES_ERROR_INVALID_LENGTH.
+ */
+aes_error_t aes_ecb_encrypt(const aes_context_t* ctx, const uint8_t* plaintext, uint8_t* ciphertext, size_t length);
+
+/** @brief ECB mode decryption; see aes_ecb_encrypt(). */
+aes_error_t aes_ecb_decrypt(const aes_context_t* ctx, const uint8_t* ciphertext, uint8_t* plaintext, size_t length);
 
 /**
  * @brief Converts an AES error code to a human-readable string.

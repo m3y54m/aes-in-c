@@ -16,26 +16,7 @@ Everything so far encrypts **one 16-byte block**. Real messages are longer, and 
 
 ### ECB (Electronic Codebook): don't use it
 
-The obvious approach: split the message into 16-byte blocks and encrypt each one separately.
-
-```
-C1 = AES(K, P1)    C2 = AES(K, P2)    C3 = AES(K, P3) ...
-```
-
-The problem: **identical plaintext blocks give identical ciphertext blocks**. Patterns in the data survive encryption. The famous example is a bitmap image of the Linux penguin "encrypted" with ECB, where the penguin is still perfectly recognisable ([Wikipedia](https://en.wikipedia.org/wiki/Block_cipher_mode_of_operation#Electronic_codebook_%28ECB%29)).
-
-#### Example: ECB leaks repetition
-
-Encrypt the 32-byte message `YELLOW SUBMARINEYELLOW SUBMARINE` in ECB mode with the key `Thats my Kung Fu`. It's two identical 16-byte blocks, so:
-
-```
-block 1: "YELLOW SUBMARINE"  ->  023f6de1f6cebec7b93a91665c42eacc
-block 2: "YELLOW SUBMARINE"  ->  023f6de1f6cebec7b93a91665c42eacc
-```
-
-An eavesdropper can't read the text, but immediately sees that "the second half repeats the first half". In a database of encrypted salaries, they'd see who earns the same as whom. In an image, they'd see the outline of the picture.
-
-![ECB mode: two identical plaintext blocks produce two identical ciphertext blocks](images/mode-ecb.svg)
+Encrypting every block on its own leaks every repeated block. [Chapter 12](12-modes-and-ecb.md) implements ECB and shows a picture whose outline survives encryption.
 
 ### CBC (Cipher Block Chaining)
 
@@ -120,10 +101,9 @@ Defences include **hardware AES instructions** (AES-NI on x86, ARMv8 Crypto Exte
 
 These are great exercises **for learning**, built on `aes_encrypt()` from [include/aes.h](../include/aes.h):
 
-1. Implement ECB for a multi-block message. Encrypt a message with two identical 16-byte blocks and observe the identical ciphertext blocks.
-2. Implement CTR mode. Verify it against the AES-CTR test vectors in [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), Appendix F.5.
-3. Encrypt two different messages with CTR using the **same** nonce, XOR the ciphertexts, and see the XOR of the plaintexts appear.
-4. Implement CBC with PKCS#7 padding and check it against SP 800-38A Appendix F.2.
+1. Implement CTR mode. Verify it against the AES-CTR test vectors in [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final), Appendix F.5.
+2. Encrypt two different messages with CTR using the **same** nonce, XOR the ciphertexts, and see the XOR of the plaintexts appear.
+3. Implement CBC with PKCS#7 padding and check it against SP 800-38A Appendix F.2.
 
 ## Key takeaways
 
@@ -133,4 +113,4 @@ These are great exercises **for learning**, built on `aes_encrypt()` from [inclu
 
 ---
 
-[⬅ Chapter 11: Decryption](11-decryption.md) | Next: [Glossary and references ➡](glossary.md)
+[⬅ Chapter 12: The key context and ECB](12-modes-and-ecb.md) | Next: [Glossary and references ➡](glossary.md)

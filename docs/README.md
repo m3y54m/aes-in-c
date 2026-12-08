@@ -34,7 +34,9 @@ Every chapter covers **one idea** and follows the same pattern:
 | 9 | [Key expansion](09-key-expansion.md) | Turning one key into a round key for every round | [key_expansion.c](../src/key_expansion.c) |
 | 10 | [Encryption](10-encryption.md) | The complete cipher, round by round | [aes.c](../src/aes.c) |
 | 11 | [Decryption](11-decryption.md) | Running everything backwards | [aes.c](../src/aes.c) |
-| **Part IV: The real world** | | | |
+| **Part IV: Modes of operation** | | | |
+| 12 | [The key context and ECB](12-modes-and-ecb.md) | Expanding the key once; encrypting every block on its own, and why that leaks | [aes.c](../src/aes.c), [mode_ecb.c](../src/mode_ecb.c) |
+| **Part V: The real world** | | | |
 | 17 | [Using AES safely](17-using-aes-safely.md) | Modes of operation, authentication, side channels | |
 | | [Glossary and references](glossary.md) | All the terms in one place, plus further reading | |
 

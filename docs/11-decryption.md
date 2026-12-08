@@ -105,4 +105,4 @@ which has exactly the same structure as an encryption round. The "modified" roun
 
 ---
 
-[⬅ Chapter 10: Encryption](10-encryption.md) | Next: [Chapter 17: Using AES safely ➡](17-using-aes-safely.md)
+[⬅ Chapter 10: Encryption](10-encryption.md) | Next: [Chapter 12: The key context and ECB ➡](12-modes-and-ecb.md)
