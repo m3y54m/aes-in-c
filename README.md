@@ -21,10 +21,34 @@ the AES building blocks, alongside static diagrams and worked examples.
 
 | Part | Chapters |
 |------|----------|
-| **I. Foundations** | [1. Cryptography basics](docs/01-cryptography-basics.md) · [2. AES at a glance](docs/02-aes-at-a-glance.md) · [3. Bytes, words and the state](docs/03-bytes-and-the-state.md) · [4. Finite field math](docs/04-finite-field-math.md) |
-| **II. The four round steps** | [5. SubBytes](docs/05-subbytes.md) · [6. ShiftRows](docs/06-shiftrows.md) · [7. MixColumns](docs/07-mixcolumns.md) · [8. AddRoundKey](docs/08-addroundkey.md) |
-| **III. Putting it together** | [9. Key expansion](docs/09-key-expansion.md) · [10. Encryption](docs/10-encryption.md) · [11. Decryption](docs/11-decryption.md) |
-| **IV. The real world** | [12. Using AES safely](docs/12-using-aes-safely.md) · [Glossary and references](docs/glossary.md) |
+| **I. Foundations** | [1. Cryptography basics](docs/01-cryptography-basics.md)<br>[2. AES at a glance](docs/02-aes-at-a-glance.md)<br>[3. Bytes, words and the state](docs/03-bytes-and-the-state.md)<br>[4. Finite field math](docs/04-finite-field-math.md) |
+| **II. The four round steps** | [5. SubBytes](docs/05-subbytes.md)<br>[6. ShiftRows](docs/06-shiftrows.md)<br>[7. MixColumns](docs/07-mixcolumns.md)<br>[8. AddRoundKey](docs/08-addroundkey.md) |
+| **III. Putting it together** | [9. Key expansion](docs/09-key-expansion.md)<br>[10. Encryption](docs/10-encryption.md)<br>[11. Decryption](docs/11-decryption.md) |
+| **IV. The real world** | [12. Using AES safely](docs/12-using-aes-safely.md)<br>[Glossary and references](docs/glossary.md) |
+
+## Progress and roadmap
+
+The AES building blocks, in the order the course covers them. Each step has its own source file and chapter.
+
+### Done: the AES block cipher
+
+- [x] Finite field arithmetic in GF(2⁸): addition, `xtime`, multiplication, inverse ([chapter 4](docs/04-finite-field-math.md))
+- [x] SubBytes and the S-box, built from the GF(2⁸) inverse ([chapter 5](docs/05-subbytes.md))
+- [x] ShiftRows ([chapter 6](docs/06-shiftrows.md))
+- [x] MixColumns ([chapter 7](docs/07-mixcolumns.md))
+- [x] AddRoundKey ([chapter 8](docs/08-addroundkey.md))
+- [x] Key expansion for 128-, 192- and 256-bit keys ([chapter 9](docs/09-key-expansion.md))
+- [x] Encryption of one 16-byte block ([chapter 10](docs/10-encryption.md))
+- [x] Decryption of one 16-byte block ([chapter 11](docs/11-decryption.md))
+
+### Remaining: modes of operation and hardening
+
+- [ ] Key context: expand the key once and reuse it for every block of a message
+- [ ] ECB mode: the naive approach, and why it leaks patterns
+- [ ] CBC mode: chaining blocks together, and padding messages that are not a whole number of blocks
+- [ ] CTR mode: turning AES into a stream cipher, so messages of any length need no padding
+- [ ] GCM: CTR mode plus GHASH authentication in GF(2¹²⁸), so tampering is detected
+- [ ] Constant-time S-box: no table lookups, so the key cannot leak through cache timing
 
 ## Quick start
 
