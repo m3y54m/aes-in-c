@@ -43,11 +43,14 @@ aes_error_t aes_pkcs7_unpad(const uint8_t* buffer, size_t length, size_t* unpadd
 
     // Check the whole last block, and do not stop at the first wrong byte: the
     // time taken should not reveal WHERE the padding is wrong (chapter 13
-    // explains why such details matter: padding oracle attacks).
+    // explains why such details matter: padding oracle attacks). That is also
+    // why it uses | and & rather than || and &&, which would skip work.
+    // cppcheck-suppress bitwiseOnBoolean
     uint8_t bad = (uint8_t)((pad == 0) | (pad > AES_BLOCK_SIZE));
     for (size_t i = 0; i < AES_BLOCK_SIZE; i++)
     {
         const uint8_t in_padding = (uint8_t)(i < pad); // byte i, counted from the end
+        // cppcheck-suppress bitwiseOnBoolean
         bad |= (uint8_t)(in_padding & (buffer[length - 1 - i] != pad));
     }
     if (bad)

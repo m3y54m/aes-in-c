@@ -25,6 +25,8 @@ CC = "{{ get_env(name='CC', default='clang-21') }}"
 "apt:clang-tidy-21" = "latest"
 "apt:clang-tools-21" = "latest"
 "apt:python3" = "latest"
+"apt:cppcheck" = "latest"
+"apt:python3-pygments" = "latest"
 "apt:xxd" = "latest"
 # Only needed to render the animations.
 "apt:ffmpeg" = "latest"
@@ -106,6 +108,32 @@ run = [
   "scan-build-$LLVM_VERSION -o build-analyzer/report --status-bugs --use-cc=clang-$LLVM_VERSION cmake --build --preset analyzer",
 ]
 
+[tasks.cppcheck]
+description = "Run Cppcheck (HTML report in build/cppcheck/report); fails on any finding"
+# Cppcheck runs twice (each run takes well under a second): once printing the
+# findings, once writing the XML for the HTML report.
+run = [
+  "cmake --preset debug",
+  """
+  set -u
+  mkdir -p build/cppcheck
+  cppcheck_run() {
+    cppcheck --project=build/compile_commands.json -i build \
+      --enable=all --inconclusive --check-level=exhaustive \
+      --inline-suppr --suppress=missingIncludeSystem --suppress=checkersReport \
+      --quiet "$@"
+  }
+  status=0
+  cppcheck_run --error-exitcode=1 --template='{file}:{line}: {severity} ({id}) {message}' || status=$?
+  cppcheck_run --xml --output-file=build/cppcheck/cppcheck.xml
+  rm -rf build/cppcheck/report
+  cppcheck-htmlreport --file=build/cppcheck/cppcheck.xml --report-dir=build/cppcheck/report \
+    --source-dir=. --title='aes-in-c' > /dev/null
+  [ "$status" -eq 0 ] && echo 'Cppcheck: no findings'
+  exit $status
+  """,
+]
+
 # --- Documentation and animations ---------------------------------------------
 
 [tasks.docs]
@@ -144,4 +172,4 @@ run = ["python3 prepare.py", "uv run --locked zensical serve"]
 
 [tasks.check]
 description = "Run every check that CI runs"
-depends = ["test", "release", "constant-time", "sanitize", "lint", "analyze", "docs", "test:animations", "site"]
+depends = ["test", "release", "constant-time", "sanitize", "lint", "analyze", "cppcheck", "docs", "test:animations", "site"]

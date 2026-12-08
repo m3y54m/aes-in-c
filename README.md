@@ -176,6 +176,7 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 | [Static Analysis](.github/workflows/static-analysis.yml) | clang-format | Consistent formatting, defined in [.clang-format](.clang-format) |
 | | clang-tidy | Known bug patterns, configured (with reasons) in [.clang-tidy](.clang-tidy) |
 | | Clang Static Analyzer | Bugs found by simulating every path through the code |
+| | Cppcheck | A second, independent analyzer; its HTML report is attached to every run as an artifact |
 | | Ruff | The Python helper scripts are consistently formatted and free of common mistakes |
 | [Animations](.github/workflows/animations.yml) | Check and render | The animations show the bytes the C code really computes (runs only when they or the C code change) |
 | [Website](.github/workflows/pages.yml) | Build and deploy | The course in `docs/` becomes the [website](https://m3y54m.github.io/aes-in-c/), with every link and anchor checked; pushes to `main` publish it on GitHub Pages |
@@ -202,6 +203,7 @@ mise tasks               # list everything you can run
 | `mise run format` | Format the C and Python sources in place |
 | `mise run lint` | clang-format check, clang-tidy and Ruff |
 | `mise run analyze` | Clang Static Analyzer, with an HTML report in `build-analyzer/report` |
+| `mise run cppcheck` | Cppcheck, with an HTML report in `build/cppcheck/report` |
 | `mise run docs` | Check links and that the SVG diagrams are up to date |
 | `mise run test:animations` / `mise run render` | Check the animation data / render the GIFs |
 | `mise run site` / `mise run site:serve` | Build the course website into `site/public/` / preview it on http://localhost:8000 |

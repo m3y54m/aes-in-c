@@ -217,6 +217,8 @@ static const struct demo DEMOS[] = {
     {"gcm", demo_gcm},
 };
 
+// The standard signature of main, even though argv is only read.
+// cppcheck-suppress constParameter
 int main(int argc, char* argv[])
 {
     aes_context_t ctx;

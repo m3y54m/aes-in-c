@@ -4,7 +4,9 @@
 #   1. clang-format:          is the code formatted consistently?
 #   2. clang-tidy:            does the code contain known bug patterns?
 #   3. Clang Static Analyzer: can any path through the code misbehave?
-# plus Ruff for the Python helper scripts. Run them all locally with `mise run lint analyze`.
+# plus Cppcheck, an independent second opinion whose HTML report is attached to
+# every run, and Ruff for the Python helper scripts.
+# Run them all locally with `mise run lint analyze cppcheck`.
 name: Static Analysis
 
 on:
@@ -125,6 +127,52 @@ jobs:
           It reports paths that lead to bugs such as NULL dereferences, use of uninitialized
           values or memory leaks. If it finds anything, this job fails and an HTML report
           with a step-by-step explanation of each bug is attached to the run as an artifact.
+          EOF
+
+  cppcheck:
+    name: Cppcheck
+    runs-on: ubuntu-24.04
+    env:
+      CC: gcc
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install Cppcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cppcheck python3-pygments
+
+      # Installs the CMake version pinned in mise.toml, which writes the
+      # compilation database Cppcheck reads.
+      - name: Install CMake with mise
+        uses: jdx/mise-action@v5
+        with:
+          install_args: cmake
+
+      - name: Run Cppcheck
+        run: mise run cppcheck
+
+      - name: Upload the HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cppcheck-report
+          path: build/cppcheck/report
+          if-no-files-found: ignore
+
+      - name: Explain this job
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## What does Cppcheck add?
+
+          [Cppcheck](https://cppcheck.sourceforge.io/) is an independent analyzer, not based on
+          Clang, so it catches some things the other tools miss: out-of-bounds indexes, unused
+          functions, variables that could be `const`. Every finding fails the job. The few
+          deliberate exceptions are marked in the code with a `// cppcheck-suppress` comment and
+          the reason. The HTML report, with each finding shown in its source, is attached to
+          every run as the **cppcheck-report** artifact.
           EOF
 
   python:
