@@ -471,8 +471,9 @@ def avalanche():
 @diagram
 def aes_structure():
     """Chapter 2: the overall structure of the cipher."""
-    svg = Svg(660, 676)
+    svg = Svg(660, 758)
     x, w, cx = 150, 220, 260
+    pitch = 62  # 36-pixel steps with gaps long enough to show each arrow
     # Frame labels are left-aligned and end before the central arrow at x = cx.
     label_x = 140
 
@@ -484,42 +485,46 @@ def aes_structure():
     svg.step(x, 86, w, 36, "AddRoundKey", KEY_FILL, KEY_STROKE)
     svg.line(cx, 56, cx, 84, arrow=True)
 
-    svg.rect(130, 150, 260, 220, "none", MUTED, rx=10, dash="6 4")
+    ys = [180 + i * pitch for i in range(4)]
+    svg.rect(130, 150, 260, ys[3] + 52 - 150, "none", MUTED, rx=10, dash="6 4")
     svg.text(label_x, 166, "Rounds 1 … Nr − 1", size=12, anchor="start", fill=MUTED)
-    ys = [180, 226, 272, 318]
     for y, lab in zip(ys[:3], ["SubBytes", "ShiftRows", "MixColumns"], strict=True):
         svg.step(x, y, w, 36, lab)
-    svg.step(x, 318, w, 36, "AddRoundKey", KEY_FILL, KEY_STROKE)
-    svg.line(cx, 122, cx, 178, arrow=True)
+    svg.step(x, ys[3], w, 36, "AddRoundKey", KEY_FILL, KEY_STROKE)
+    svg.line(cx, 122, cx, ys[0] - 2, arrow=True)
     for a, b in pairwise(ys):
         svg.line(cx, a + 36, cx, b - 2, arrow=True)
-    svg.path("M 150 336 H 112 V 198 H 146", arrow=True)
-    svg.text(66, 258, "repeat", size=12, fill=MUTED)
-    svg.text(66, 276, "Nr − 1 times", size=12, fill=MUTED)
+    loop_y = ys[3] + 18
+    svg.path(f"M 150 {loop_y} H 112 V {ys[0] + 18} H 146", arrow=True)
+    mid = (ys[0] + loop_y) / 2
+    svg.text(66, mid - 9, "repeat", size=12, fill=MUTED)
+    svg.text(66, mid + 9, "Nr − 1 times", size=12, fill=MUTED)
 
     # The final round's label takes two lines, so its steps start lower.
-    svg.rect(130, 400, 260, 188, "none", MUTED, rx=10, dash="6 4")
-    svg.text(label_x, 416, "Final round Nr", size=12, anchor="start", fill=MUTED)
-    svg.text(label_x, 431, "(no MixColumns)", size=12, anchor="start", fill=MUTED)
-    fy = [446, 492, 538]
+    top = ys[3] + 82
+    fy = [top + 46 + i * pitch for i in range(3)]
+    svg.rect(130, top, 260, fy[2] + 52 - top, "none", MUTED, rx=10, dash="6 4")
+    svg.text(label_x, top + 16, "Final round Nr", size=12, anchor="start", fill=MUTED)
+    svg.text(label_x, top + 31, "(no MixColumns)", size=12, anchor="start", fill=MUTED)
     svg.step(x, fy[0], w, 36, "SubBytes")
     svg.step(x, fy[1], w, 36, "ShiftRows")
     svg.step(x, fy[2], w, 36, "AddRoundKey", KEY_FILL, KEY_STROKE)
-    svg.line(cx, 354, cx, fy[0] - 2, arrow=True)
+    svg.line(cx, ys[3] + 36, cx, fy[0] - 2, arrow=True)
     for a, b in pairwise(fy):
         svg.line(cx, a + 36, cx, b - 2, arrow=True)
-    pill(620, "Ciphertext (16 bytes)")
-    svg.line(cx, fy[2] + 36, cx, 618, arrow=True)
+    end_y = fy[2] + 84
+    pill(end_y, "Ciphertext (16 bytes)")
+    svg.line(cx, fy[2] + 36, cx, end_y - 2, arrow=True)
 
     svg.rect(470, 20, 170, 36, KEY_FILL, KEY_STROKE, rx=18)
     svg.text(555, 38, "Cipher key", size=14, weight="bold")
     svg.line(555, 56, 555, 84, KEY_STROKE, arrow=True)
-    svg.rect(480, 86, 150, 502, STEP_FILL, STEP_STROKE, rx=10)
+    svg.rect(480, 86, 150, fy[2] + 36 - 86, STEP_FILL, STEP_STROKE, rx=10)
     svg.text(555, 112, "KeyExpansion", size=14, weight="bold")
     svg.text(555, 132, "(chapter 9)", size=12, fill=MUTED)
     svg.text(555, 160, "Nr + 1", size=13, fill=MUTED)
     svg.text(555, 178, "round keys", size=13, fill=MUTED)
-    for y, lab in [(104, "round key 0"), (336, "round key i"), (fy[2] + 18, "round key Nr")]:
+    for y, lab in [(104, "round key 0"), (loop_y, "round key i"), (fy[2] + 18, "round key Nr")]:
         svg.line(480, y, 374, y, KEY_STROKE, arrow=True, dash="5 3")
         svg.text(435, y - 11, lab, size=11, fill=KEY_STROKE)
     svg.save("aes-structure.svg")
@@ -1257,8 +1262,9 @@ def mode_gcm():
     """Chapter 15: GCM is CTR encryption plus GHASH, a chain of multiplications by H."""
     svg = Svg(950, 500)
     svg.text(475, 24, "GCM: CTR encryption (top) and the GHASH tag (bottom)", size=15, weight="bold")
-    c0, c1, c2, cl, ct = 130, 360, 580, 770, 885
+    c0, c1, c2, cl, ct = 130, 360, 580, 770, 900
     gy, ty = 372, 430  # y of the GHASH chain and of the final XOR
+    mx = 40  # from an XOR to the "• H" box after it, leaving room for the arrow
 
     def mul_h(x, y):
         svg.rect(x, y - 16, 48, 32, STEP_FILL, STEP_STROKE, rx=8)
@@ -1285,30 +1291,27 @@ def mode_gcm():
         svg.line(cx, 282, cx, gy - 13, arrow=True)
 
     # GHASH: A, C1, C2 and the lengths, each XORed in and multiplied by H
-    svg.rect(180, 318, 670, 84, "none", STEP_STROKE, rx=10, dash="6 4")
+    svg.rect(180, 318, 692, 84, "none", STEP_STROKE, rx=10, dash="6 4")
     svg.text(196, 334, "GHASH", size=12, anchor="start", weight="bold", fill=STEP_STROKE)
-    svg.rect(200, gy - 18, 60, 36, COLS[3][0], COLS[3][1], rx=6)
-    svg.text(230, gy, "A", size=14, weight="bold")
+    svg.rect(192, gy - 18, 48, 36, COLS[3][0], COLS[3][1], rx=6)
+    svg.text(216, gy, "A", size=14, weight="bold")
     mul_h(272, gy)
-    svg.line(260, gy, 270, gy, arrow=True)
+    svg.line(240, gy, 270, gy, arrow=True)
     svg.line(320, gy, c1 - 13, gy, arrow=True)
-    svg.xor(c1, gy)
-    mul_h(c1 + 30, gy)
-    svg.line(c1 + 11, gy, c1 + 28, gy, arrow=True)
-    svg.line(c1 + 78, gy, c2 - 13, gy, arrow=True)
-    svg.xor(c2, gy)
-    mul_h(c2 + 30, gy)
-    svg.line(c2 + 11, gy, c2 + 28, gy, arrow=True)
-    svg.line(c2 + 78, gy, cl - 13, gy, arrow=True)
+    for xc, after in [(c1, c2), (c2, cl)]:
+        svg.xor(xc, gy)
+        mul_h(xc + mx, gy)
+        svg.line(xc + 11, gy, xc + mx - 2, gy, arrow=True)
+        svg.line(xc + mx + 48, gy, after - 13, gy, arrow=True)
     svg.rect(cl - 75, 246, 150, 36, NEUTRAL_FILL, FAINT)
     svg.text(cl, 264, "len(A) ‖ len(C)", size=12, mono=True)
     svg.line(cl, 282, cl, gy - 13, arrow=True)
     svg.xor(cl, gy)
-    mul_h(cl + 22, gy)
-    svg.line(cl + 11, gy, cl + 20, gy, arrow=True)
+    mul_h(cl + mx, gy)
+    svg.line(cl + 11, gy, cl + mx - 2, gy, arrow=True)
 
     # Tag = GHASH XOR AES(K, J0)
-    svg.path(f"M {cl + 70} {gy} H {ct} V {ty - 13}", arrow=True)
+    svg.path(f"M {cl + mx + 48} {gy} H {ct} V {ty - 13}", arrow=True)
     svg.path(f"M {c0} 148 V {ty} H {ct - 13}", arrow=True)
     svg.xor(ct, ty)
     svg.line(ct, ty + 11, ct, ty + 30, arrow=True)

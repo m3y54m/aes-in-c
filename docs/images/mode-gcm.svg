@@ -46,44 +46,44 @@
 <rect x="530" y="246" width="100" height="36" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
 <text x="580" y="264" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">C2</text>
 <line x1="580" y1="282" x2="580" y2="359" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<rect x="180" y="318" width="670" height="84" rx="10" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="180" y="318" width="692" height="84" rx="10" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="196" y="334" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" font-weight="600" fill="#0284c7">GHASH</text>
-<rect x="200" y="354" width="60" height="36" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
-<text x="230" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">A</text>
+<rect x="192" y="354" width="48" height="36" rx="6" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+<text x="216" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">A</text>
 <rect x="272" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
 <text x="296" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
-<line x1="260" y1="372" x2="270" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<line x1="240" y1="372" x2="270" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
 <line x1="320" y1="372" x2="347" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
 <circle cx="360" cy="372" r="11" fill="white" stroke="#94a3b8" stroke-width="1.75"/>
 <line x1="349" y1="372" x2="371" y2="372" stroke="#94a3b8" stroke-width="1.75"/>
 <line x1="360" y1="361" x2="360" y2="383" stroke="#94a3b8" stroke-width="1.75"/>
-<rect x="390" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-<text x="414" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
-<line x1="371" y1="372" x2="388" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<line x1="438" y1="372" x2="567" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<rect x="400" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="424" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
+<line x1="371" y1="372" x2="398" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<line x1="448" y1="372" x2="567" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
 <circle cx="580" cy="372" r="11" fill="white" stroke="#94a3b8" stroke-width="1.75"/>
 <line x1="569" y1="372" x2="591" y2="372" stroke="#94a3b8" stroke-width="1.75"/>
 <line x1="580" y1="361" x2="580" y2="383" stroke="#94a3b8" stroke-width="1.75"/>
-<rect x="610" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-<text x="634" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
-<line x1="591" y1="372" x2="608" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<line x1="658" y1="372" x2="757" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<rect x="620" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="644" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
+<line x1="591" y1="372" x2="618" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<line x1="668" y1="372" x2="757" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
 <rect x="695" y="246" width="150" height="36" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
 <text x="770" y="264" font-family="'JetBrains Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="500" fill="#1e293b">len(A) ‖ len(C)</text>
 <line x1="770" y1="282" x2="770" y2="359" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
 <circle cx="770" cy="372" r="11" fill="white" stroke="#94a3b8" stroke-width="1.75"/>
 <line x1="759" y1="372" x2="781" y2="372" stroke="#94a3b8" stroke-width="1.75"/>
 <line x1="770" y1="361" x2="770" y2="383" stroke="#94a3b8" stroke-width="1.75"/>
-<rect x="792" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-<text x="816" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
-<line x1="781" y1="372" x2="790" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<path d="M 840 372 H 885 V 417" fill="none" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<path d="M 130 148 V 430 H 872" fill="none" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<circle cx="885" cy="430" r="11" fill="white" stroke="#94a3b8" stroke-width="1.75"/>
-<line x1="874" y1="430" x2="896" y2="430" stroke="#94a3b8" stroke-width="1.75"/>
-<line x1="885" y1="419" x2="885" y2="441" stroke="#94a3b8" stroke-width="1.75"/>
-<line x1="885" y1="441" x2="885" y2="460" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
-<rect x="845" y="462" width="80" height="32" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
-<text x="885" y="478" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">tag</text>
+<rect x="810" y="356" width="48" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="834" y="372" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">• H</text>
+<line x1="781" y1="372" x2="808" y2="372" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<path d="M 858 372 H 900 V 417" fill="none" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<path d="M 130 148 V 430 H 887" fill="none" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<circle cx="900" cy="430" r="11" fill="white" stroke="#94a3b8" stroke-width="1.75"/>
+<line x1="889" y1="430" x2="911" y2="430" stroke="#94a3b8" stroke-width="1.75"/>
+<line x1="900" y1="419" x2="900" y2="441" stroke="#94a3b8" stroke-width="1.75"/>
+<line x1="900" y1="441" x2="900" y2="460" stroke="#94a3b8" stroke-width="1.75" marker-end="url(#arrow-94a3b8)"/>
+<rect x="860" y="462" width="80" height="32" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+<text x="900" y="478" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="600" fill="#1e293b">tag</text>
 <text x="420" y="478" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="400" fill="#64748b">H = AES(K, 0): the hash key. • is multiplication in GF(2<tspan dy="-4.8" font-size="8.4">128</tspan><tspan dy="4.8">​</tspan>).</text>
 </svg>
