@@ -65,10 +65,9 @@ jobs:
       # clang-tidy needs to know how every file is compiled; CMake writes that
       # into build/compile_commands.json.
       - name: Create the compilation database
-        run: >
-          cmake -S . -B build
-          -DCMAKE_C_COMPILER=clang-${{ env.LLVM_VERSION }}
-          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: cmake --preset debug
+        env:
+          CC: clang-${{ env.LLVM_VERSION }}
 
       - name: Run clang-tidy with the checks from .clang-tidy
         run: run-clang-tidy-${LLVM_VERSION} -p build -quiet
@@ -99,13 +98,13 @@ jobs:
           version: ${{ env.LLVM_VERSION }}
 
       # scan-build swaps in its own compiler wrapper while CMake configures the
-      # project, so CMAKE_C_COMPILER must not be set here (it would bypass the
-      # analyzer). --use-cc tells the wrapper which real compiler to call.
+      # project, so the "analyzer" preset does not set a compiler (that would
+      # bypass the analyzer). --use-cc tells the wrapper which real compiler to call.
       - name: Analyze the whole build
         run: |
-          scan-build-${LLVM_VERSION} --use-cc="clang-${LLVM_VERSION}" cmake -S . -B build
+          scan-build-${LLVM_VERSION} --use-cc="clang-${LLVM_VERSION}" cmake --preset analyzer
           scan-build-${LLVM_VERSION} -o analyzer-report --status-bugs --use-cc="clang-${LLVM_VERSION}" \
-            cmake --build build
+            cmake --build --preset analyzer
 
       - name: Upload the report (only if bugs were found)
         if: failure()

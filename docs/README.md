@@ -60,7 +60,7 @@ Every chapter covers **one idea** and follows the same pattern:
 **The step tests** in [tests/test_steps.c](../tests/test_steps.c) check every building block against numbers printed in the AES standard. When you change something to experiment, run them to see exactly which step broke:
 
 ```sh
-cmake --build build && ctest --test-dir build --output-on-failure
+cmake --build --preset debug && ctest --preset debug
 ```
 
 See the [main README](../README.md#quick-start) for how to build the project.

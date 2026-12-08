@@ -1,9 +1,7 @@
-# Ignore the build directory
-build/
+# Build trees (one per CMake preset: build, build-release, build-sanitize, ...)
+/build/
+/build-*/
 
-# Ignore the .vscode directory by default...
-.vscode/*
-
-# ...but do NOT ignore the cmake-kits.json file and the parent folder
-!.vscode/
-!/.vscode/cmake-kits.json
+# Editor and local tool settings
+.vscode/
+.idea/

@@ -92,7 +92,7 @@ which has exactly the same structure as an encryption round. The "modified" roun
 
 ## Try it yourself
 
-1. `run_fips_test_case()` in [tests/test_aes.c](../tests/test_aes.c) encrypts and then decrypts each FIPS-197 vector. Read it and run `ctest --test-dir build --output-on-failure`.
+1. `run_fips_test_case()` in [tests/test_aes.c](../tests/test_aes.c) encrypts and then decrypts each FIPS-197 vector. Read it and run `ctest --preset debug`.
 2. Swap `inv_shift_rows` and `inv_sub_bytes` everywhere in `inv_cipher()`. Do the tests still pass? Why? (See the note above.)
 3. Swap `add_round_key` and `inv_mix_columns` inside the loop. Do the tests still pass? Why not?
 4. Extend `aes_trace` so it also prints every step of the decryption, and check that the states appear in exactly the reverse order of the encryption trace.

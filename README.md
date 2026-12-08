@@ -23,13 +23,15 @@ Every building block of AES lives in its own short source file, has its own chap
 
 ## Quick start
 
-You need a C compiler and [CMake](https://cmake.org/) 3.13 or newer. The project is developed and checked with **Clang** (version 21 in CI), and also builds with GCC.
+You need a C compiler and [CMake](https://cmake.org/) 3.25 or newer. The project is developed and checked with **Clang** (version 21 in CI), and also builds with GCC.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake --preset debug          # configure into build/ (presets: CMakePresets.json)
+cmake --build --preset debug
+ctest --preset debug
 ```
+
+CMake picks the compiler from the `CC` environment variable, e.g. `CC=clang-21 cmake --preset debug`.
 
 Then watch AES encrypt a block, step by step:
 
@@ -95,9 +97,9 @@ The source code is organised so that **each file matches one chapter** of the co
 │   ├── test_steps.c          Tests each building block (FIPS-197 Appendices A and B)
 │   └── test_aes.c            Whole-block known-answer tests (FIPS-197 Appendix C)
 ├── CMakeLists.txt            Build configuration (library, example, tests)
-├── toolchain-gcc.cmake       CMake toolchain files for GCC and Clang
-├── toolchain-clang.cmake
-└── .vscode/cmake-kits.json   CMake kits for the VS Code CMake Tools extension
+├── CMakePresets.json         Build configurations: debug, release, sanitize, analyzer
+├── ruff.toml                 Python lint and format rules
+└── .editorconfig             Indentation and line endings for every editor
 ```
 
 ## Continuous integration
@@ -116,21 +118,18 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 You can run the same checks locally (with Clang 21 installed as `clang-21` etc.):
 
 ```sh
-# Build and test with Clang
-cmake -S . -B build -DCMAKE_C_COMPILER=clang-21 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build && ctest --test-dir build --output-on-failure
+export CC=clang-21
 
-# Sanitizers
-cmake -S . -B build-asan -DCMAKE_C_COMPILER=clang-21 -DCMAKE_BUILD_TYPE=Debug \
-  "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" \
-  "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
-cmake --build build-asan && ctest --test-dir build-asan --output-on-failure
+# Build and test, with optimisations, and with the sanitizers
+cmake --preset debug && cmake --build --preset debug && ctest --preset debug
+cmake --preset release && cmake --build --preset release && ctest --preset release
+cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize
 
 # Static analysis
 git ls-files '*.c' '*.h' | xargs clang-format-21 --dry-run --Werror
 run-clang-tidy-21 -p build -quiet
-scan-build-21 --use-cc=clang-21 cmake -S . -B build-analyzer
-scan-build-21 --use-cc=clang-21 --status-bugs cmake --build build-analyzer
+scan-build-21 --use-cc=clang-21 cmake --preset analyzer
+scan-build-21 --use-cc=clang-21 --status-bugs cmake --build --preset analyzer
 
 # Documentation
 python3 .github/scripts/check_docs.py

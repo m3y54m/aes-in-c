@@ -34,20 +34,22 @@ jobs:
           - name: Clang 21 · Linux · Debug
             os: ubuntu-24.04
             cc: clang-21
-            build_type: Debug
+            preset: debug
             install_llvm: true
             show_trace: true
           # The same compiler with optimisations on: some bugs only appear here.
           - name: Clang 21 · Linux · Release
             os: ubuntu-24.04
             cc: clang-21
-            build_type: Release
+            preset: release
             install_llvm: true
           # GCC, to show the code is portable standard C, not Clang-specific.
           - name: GCC · Linux
             os: ubuntu-24.04
             cc: gcc
-            build_type: Release
+            preset: release
+    env:
+      CC: ${{ matrix.cc }}
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -58,17 +60,15 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
-      - name: Configure (CMake)
-        run: >
-          cmake -S . -B build
-          -DCMAKE_C_COMPILER=${{ matrix.cc }}
-          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      # The presets live in CMakePresets.json; `mise run test` uses the same ones.
+      - name: Configure (CMake preset "${{ matrix.preset }}")
+        run: cmake --preset ${{ matrix.preset }}
 
       - name: Build (all warnings are errors)
-        run: cmake --build build --parallel
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
 
       - name: Run the tests
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --preset ${{ matrix.preset }}
 
       - name: Show AES at work
         if: matrix.show_trace
@@ -98,6 +98,8 @@ jobs:
   sanitizers:
     name: Sanitizers (ASan + UBSan)
     runs-on: ubuntu-24.04
+    env:
+      CC: clang-21
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -112,19 +114,14 @@ jobs:
       - name: Prepare the kernel for AddressSanitizer
         run: sudo sysctl vm.mmap_rnd_bits=28
 
-      - name: Configure with sanitizers
-        run: >
-          cmake -S . -B build
-          -DCMAKE_C_COMPILER=clang-${{ env.LLVM_VERSION }}
-          -DCMAKE_BUILD_TYPE=Debug
-          "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
-          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+      - name: Configure with sanitizers (CMake preset "sanitize")
+        run: cmake --preset sanitize
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build --preset sanitize --parallel
 
       - name: Run the tests under the sanitizers
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --preset sanitize
 
       - name: Explain this job
         if: always()
