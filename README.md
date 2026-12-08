@@ -98,6 +98,7 @@ The source code is organised so that **each file matches one chapter** of the co
 │   └── test_aes.c            Whole-block known-answer tests (FIPS-197 Appendix C)
 ├── CMakeLists.txt            Build configuration (library, example, tests)
 ├── CMakePresets.json         Build configurations: debug, release, sanitize, analyzer
+├── mise.toml                 Development tools, system packages and tasks (see below)
 ├── ruff.toml                 Python lint and format rules
 └── .editorconfig             Indentation and line endings for every editor
 ```
@@ -114,27 +115,35 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 | [Static Analysis](.github/workflows/static-analysis.yml) | clang-format | Consistent formatting, defined in [.clang-format](.clang-format) |
 | | clang-tidy | Known bug patterns, configured (with reasons) in [.clang-tidy](.clang-tidy) |
 | | Clang Static Analyzer | Bugs found by simulating every path through the code |
+| | Ruff | The Python helper scripts are consistently formatted and free of common mistakes |
 
-You can run the same checks locally (with Clang 21 installed as `clang-21` etc.):
+## Development environment
+
+The tools, system packages and common commands are declared in [mise.toml](mise.toml), so any
+editor or terminal works the same way. Install [mise](https://mise.jdx.dev/getting-started.html),
+then from the repository root:
 
 ```sh
-export CC=clang-21
-
-# Build and test, with optimisations, and with the sanitizers
-cmake --preset debug && cmake --build --preset debug && ctest --preset debug
-cmake --preset release && cmake --build --preset release && ctest --preset release
-cmake --preset sanitize && cmake --build --preset sanitize && ctest --preset sanitize
-
-# Static analysis
-git ls-files '*.c' '*.h' | xargs clang-format-21 --dry-run --Werror
-run-clang-tidy-21 -p build -quiet
-scan-build-21 --use-cc=clang-21 cmake --preset analyzer
-scan-build-21 --use-cc=clang-21 --status-bugs cmake --build --preset analyzer
-
-# Documentation
-python3 .github/scripts/check_docs.py
-python3 docs/images/generate_diagrams.py && git diff --exit-code docs/images
+mise trust               # allow mise to read this project's mise.toml
+mise bootstrap           # Debian/Ubuntu: install Clang 21 and the other system packages,
+                         # then the pinned CMake and Ruff, then prepare the build
+mise tasks               # list everything you can run
 ```
+
+| Task | What it does |
+|------|--------------|
+| `mise run test` | Build the debug configuration in `build/` and run the tests |
+| `mise run trace [KEY_HEX [PLAINTEXT_HEX]]` | Encrypt one block and print every step |
+| `mise run release` / `mise run sanitize` | Build and test with optimisations / with ASan and UBSan |
+| `mise run format` | Format the C and Python sources in place |
+| `mise run lint` | clang-format check, clang-tidy and Ruff |
+| `mise run analyze` | Clang Static Analyzer, with an HTML report in `build-analyzer/report` |
+| `mise run docs` | Check links and that the SVG diagrams are up to date |
+| `mise run check` | Everything CI checks, in parallel |
+
+On other systems, install Clang 21 (or set `CC` and `LLVM_VERSION` to the versions you have)
+and Python 3, then run `mise install` instead of `mise bootstrap`. Without mise, the plain CMake
+commands from the [quick start](#quick-start) work with the presets in [CMakePresets.json](CMakePresets.json).
 
 ## Credits
 

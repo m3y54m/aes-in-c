@@ -1,0 +1,109 @@
+# Development environment for this project, managed with mise (https://mise.jdx.dev).
+#
+#   mise bootstrap     install system packages and tools, then prepare the project
+#   mise tasks         list the available tasks
+#   mise run check     run every check that CI runs
+min_version = "2026.12.0"
+
+# Tools pinned per project. Clang comes from the system: see [bootstrap.packages].
+[tools]
+cmake = "4.2"
+ruff = "0.17.6"
+
+# Defaults that can be overridden from the environment, e.g. `CC=gcc mise run test`.
+[env]
+LLVM_VERSION = "{{ get_env(name='LLVM_VERSION', default='21') }}"
+CC = "{{ get_env(name='CC', default='clang-21') }}"
+
+# System packages for Debian and Ubuntu. On other systems, install the
+# equivalents with your package manager (see README.md).
+[bootstrap.packages]
+"apt:build-essential" = "latest"
+"apt:clang-21" = "latest"
+"apt:clang-format-21" = "latest"
+"apt:clang-tidy-21" = "latest"
+"apt:clang-tools-21" = "latest"
+"apt:python3" = "latest"
+"apt:xxd" = "latest"
+
+[tasks.bootstrap]
+description = "Prepare the project (runs last in `mise bootstrap`)"
+run = "cmake --preset debug"
+
+# --- Build and test -----------------------------------------------------------
+
+[tasks.build]
+description = "Build the debug configuration in build/"
+run = ["cmake --preset debug", "cmake --build --preset debug"]
+
+[tasks.test]
+description = "Run the C tests"
+depends = ["build"]
+run = "ctest --preset debug"
+
+[tasks.trace]
+description = "Encrypt one block step by step (args: [KEY_HEX [PLAINTEXT_HEX]])"
+depends = ["build"]
+run = "./build/aes_trace"
+
+[tasks.release]
+description = "Build and test with optimisations"
+run = ["cmake --preset release", "cmake --build --preset release", "ctest --preset release"]
+
+[tasks.sanitize]
+description = "Build and test with AddressSanitizer and UndefinedBehaviorSanitizer"
+run = ["cmake --preset sanitize", "cmake --build --preset sanitize", "ctest --preset sanitize"]
+
+# --- Static analysis ----------------------------------------------------------
+
+[tasks.format]
+description = "Format the C and Python sources in place"
+run = [
+  "git ls-files -z '*.c' '*.h' | xargs -0 clang-format-$LLVM_VERSION -i",
+  "ruff format .",
+]
+
+[tasks."lint:format"]
+description = "Check formatting without changing files"
+run = [
+  "git ls-files -z '*.c' '*.h' | xargs -0 clang-format-$LLVM_VERSION --dry-run --Werror",
+  "ruff format --check .",
+]
+
+[tasks."lint:c"]
+description = "Run clang-tidy with the checks from .clang-tidy"
+depends = ["build"]
+run = "run-clang-tidy-$LLVM_VERSION -p build -quiet"
+
+[tasks."lint:python"]
+description = "Run Ruff's lint rules on the Python scripts"
+run = "ruff check ."
+
+[tasks.lint]
+description = "Run every formatting and lint check"
+depends = ["lint:format", "lint:c", "lint:python"]
+
+[tasks.analyze]
+description = "Run the Clang Static Analyzer (HTML report in build-analyzer/report)"
+# scan-build must configure a fresh build tree, or CMake would keep the real compiler.
+run = [
+  "rm -rf build-analyzer",
+  "scan-build-$LLVM_VERSION --use-cc=clang-$LLVM_VERSION cmake --preset analyzer",
+  "scan-build-$LLVM_VERSION -o build-analyzer/report --status-bugs --use-cc=clang-$LLVM_VERSION cmake --build --preset analyzer",
+]
+
+# --- Documentation ------------------------------------------------------------
+
+[tasks.docs]
+description = "Check Markdown links and that the SVG diagrams are up to date"
+run = [
+  "python3 .github/scripts/check_docs.py",
+  "python3 docs/images/generate_diagrams.py > /dev/null",
+  "git diff --exit-code --stat -- 'docs/images/*.svg'",
+]
+
+# --- Everything ---------------------------------------------------------------
+
+[tasks.check]
+description = "Run every check that CI runs"
+depends = ["test", "release", "sanitize", "lint", "analyze", "docs"]

@@ -4,6 +4,7 @@
 #   1. clang-format:          is the code formatted consistently?
 #   2. clang-tidy:            does the code contain known bug patterns?
 #   3. Clang Static Analyzer: can any path through the code misbehave?
+# plus Ruff for the Python helper scripts. Run them all locally with `mise run lint analyze`.
 name: Static Analysis
 
 on:
@@ -124,4 +125,36 @@ jobs:
           It reports paths that lead to bugs such as NULL dereferences, use of uninitialized
           values or memory leaks. If it finds anything, this job fails and an HTML report
           with a step-by-step explanation of each bug is attached to the run as an artifact.
+          EOF
+
+  python:
+    name: Python scripts (Ruff)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # Installs the Ruff version pinned in mise.toml.
+      - name: Install Ruff with mise
+        uses: jdx/mise-action@v5
+        with:
+          install_args: ruff
+
+      - name: Lint (ruff check)
+        run: mise run lint:python
+
+      - name: Check formatting (ruff format)
+        run: ruff format --check .
+
+      - name: Explain this job
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## Why lint the Python scripts?
+
+          The diagrams and the documentation check are generated or checked by
+          small Python scripts. [Ruff](https://docs.astral.sh/ruff/) keeps them consistently
+          formatted and catches common mistakes. The rules are in
+          [`ruff.toml`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/ruff.toml).
+          Fix most findings locally with `mise run format` and `ruff check --fix .`.
           EOF
