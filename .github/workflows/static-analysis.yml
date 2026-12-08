@@ -111,7 +111,7 @@ jobs:
 
       - name: Upload the report (only if bugs were found)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: clang-analyzer-report
           path: analyzer-report
@@ -155,7 +155,7 @@ jobs:
 
       - name: Upload the HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cppcheck-report
           path: build/cppcheck/report

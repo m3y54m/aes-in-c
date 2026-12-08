@@ -51,7 +51,7 @@ jobs:
 
       # Built packages (pycairo, manimpango) are cached, so later runs skip compiling them.
       - name: Cache uv packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/uv
           key: uv-${{ runner.os }}-${{ hashFiles('animations/uv.lock', 'animations/.python-version') }}
@@ -63,7 +63,7 @@ jobs:
         run: mise run render
 
       - name: Upload the GIFs for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: animated-gifs
           path: docs/images/animated-*.gif
