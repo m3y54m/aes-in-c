@@ -79,6 +79,12 @@ extern const uint8_t aes_inv_sbox[256];
 /** @brief Computes one S-box entry from scratch (inverse in GF(2^8), then affine transform). */
 uint8_t compute_sbox_entry(uint8_t x);
 
+/** @brief S-box[x]: a table lookup, or ct_sbox() when built with AES_CONSTANT_TIME (chapter 16). */
+uint8_t sbox_value(uint8_t x);
+
+/** @brief Inverse S-box[x]: a table lookup, or ct_inv_sbox() when built with AES_CONSTANT_TIME. */
+uint8_t inv_sbox_value(uint8_t x);
+
 void sub_bytes(aes_state_t* state);
 void inv_sub_bytes(aes_state_t* state);
 
@@ -134,5 +140,24 @@ void ctr_increment(uint8_t counter[AES_BLOCK_SIZE], size_t width);
  */
 void ctr_xor_keystream(const aes_context_t* ctx, uint8_t counter[AES_BLOCK_SIZE], size_t counter_width,
                        const uint8_t* input, uint8_t* output, size_t length);
+
+/* ============================================================================
+ * Chapter 16: constant-time versions, without secret-dependent branches or table lookups
+ * ========================================================================= */
+
+/** @brief gf_xtime() without a branch. */
+uint8_t ct_xtime(uint8_t a);
+
+/** @brief gf_mul() without branches on the data. */
+uint8_t ct_mul(uint8_t a, uint8_t b);
+
+/** @brief gf_inv() built from ct_mul(): always the same sequence of multiplications. */
+uint8_t ct_inv(uint8_t a);
+
+/** @brief S-box[x], computed instead of looked up. */
+uint8_t ct_sbox(uint8_t x);
+
+/** @brief Inverse S-box[x], computed instead of looked up. */
+uint8_t ct_inv_sbox(uint8_t y);
 
 #endif // AES_INTERNAL_H

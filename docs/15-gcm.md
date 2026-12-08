@@ -138,7 +138,7 @@ for (size_t i = 0; i < 128; i++)
 }
 ```
 
-Notice the masks: instead of `if (bit) z ^= v;` the code ANDs v with `0xff` or `0x00`. The work done is the same whatever H is, so the time taken doesn't give H away. Chapter 16 explains this technique in detail and applies it to the AES S-box.
+Notice the masks: instead of `if (bit) z ^= v;` the code ANDs v with `0xff` or `0x00`. The work done is the same whatever H is, so the time taken doesn't give H away. [Chapter 16](16-constant-time.md) explains this technique in detail and applies it to the AES S-box.
 
 `ghash_update()` folds blocks into GHASH, `gcm_setup()` computes H and J0, and the CTR part reuses `ctr_xor_keystream()` from chapter 14 with a counter width of 4 bytes. The public functions are:
 
@@ -155,7 +155,7 @@ aes_error_t aes_gcm_decrypt(const aes_context_t* ctx, const uint8_t* iv, size_t 
 ```
 
 > [!NOTE]
-> This bit-by-bit multiplication needs 128 rounds of shifts and XORs per block, which is slow. Fast implementations use precomputed tables of multiples of H (which brings back the cache-timing problem of chapter 16) or the CPU's carry-less multiplication instruction (`PCLMULQDQ` on x86, `PMULL` on ARM), which does it in constant time.
+> This bit-by-bit multiplication needs 128 rounds of shifts and XORs per block, which is slow. Fast implementations use precomputed tables of multiples of H (which brings back the cache-timing problem of [chapter 16](16-constant-time.md)) or the CPU's carry-less multiplication instruction (`PCLMULQDQ` on x86, `PMULL` on ARM), which does it in constant time.
 
 ## Other authenticated modes
 
@@ -185,4 +185,4 @@ aes_error_t aes_gcm_decrypt(const aes_context_t* ctx, const uint8_t* iv, size_t 
 
 ---
 
-[⬅ Chapter 14: CTR mode](14-ctr.md) | Next: [Chapter 17: Using AES safely ➡](17-using-aes-safely.md)
+[⬅ Chapter 14: CTR mode](14-ctr.md) | Next: [Chapter 16: Constant-time AES ➡](16-constant-time.md)

@@ -1324,6 +1324,67 @@ def mode_gcm():
     svg.save("mode-gcm.svg")
 
 
+@diagram
+def cache_timing():
+    """Chapter 16: the S-box spread over four cache lines; which line is loaded reveals part of the index."""
+    cw, ch = 30, 22
+    x0, y0 = 70, 70
+    svg = Svg(900, 470)
+    svg.text(450, 24, "Which cache line holds S(x)? Two bits of the secret index", size=15, weight="bold")
+    svg.text(x0 + 8 * cw, 52, "the S-box: 256 bytes = 4 cache lines of 64 bytes", size=12, fill=MUTED)
+    p, k = 0x78, 0x2B
+    index = p ^ k
+    for r in range(16):
+        line = r // 4
+        fill, stroke = COLS[line]
+        for c in range(16):
+            hit = 16 * r + c == index
+            svg.tile(
+                x0 + c * cw,
+                y0 + r * ch,
+                cw,
+                ch,
+                HI_FILL if hit else fill,
+                HI_STROKE if hit else stroke,
+                gap=2,
+                rx=3,
+                sw=1,
+            )
+            svg.text(x0 + c * cw + cw / 2, y0 + r * ch + ch / 2, f"{SBOX[16 * r + c]:02x}", size=10, mono=True)
+        if r % 4 == 0:
+            top, bottom = y0 + r * ch + 2, y0 + (r + 4) * ch - 2
+            svg.path(f"M {x0 - 10} {top} H {x0 - 16} V {bottom} H {x0 - 10}", stroke, sw=2)
+            svg.text(x0 - 22, (top + bottom) / 2, f"line {line}", size=11, anchor="end", fill=stroke, weight="bold")
+
+    tx = x0 + 16 * cw + 40
+    lines = [
+        ("First round: index = plaintext byte ⊕ key byte", INK, "bold"),
+        (f"{p:02x} ⊕ {k:02x} = {index:02x}", INK, "normal"),
+        ("", INK, "normal"),
+        (f"The lookup of S({index:02x}) loads cache line {index >> 6}.", INK, "normal"),
+        ("An attacker who sees which line was", MUTED, "normal"),
+        ("loaded learns the top 2 bits of the index:", MUTED, "normal"),
+        (f"index = {index >> 6:02b}xx xxxx, so", MUTED, "normal"),
+        ("key byte = index ⊕ plaintext byte", INK, "bold"),
+        (f"= {index >> 6:02b}xx xxxx ⊕ {p >> 4:04b} {p & 15:04b}", INK, "bold"),
+        (f"= {(p >> 6) ^ (index >> 6):02b}xx xxxx   (really {k:02x} = {k >> 4:04b} {k & 15:04b})", INK, "bold"),
+        ("", INK, "normal"),
+        ("Many messages and finer measurements", MUTED, "normal"),
+        ("reveal the rest of every key byte.", MUTED, "normal"),
+    ]
+    for i, (text, fill, weight) in enumerate(lines):
+        mono = text.startswith("= ") or text.startswith(f"{p:02x}")
+        svg.text(tx, y0 + 20 + i * 24, text, size=13, anchor="start", fill=fill, weight=weight, mono=mono)
+    svg.text(
+        450,
+        y0 + 16 * ch + 32,
+        "A constant-time implementation never uses a secret as a memory address: it computes S(x) instead.",
+        size=12,
+        fill=MUTED,
+    )
+    svg.save("cache-timing.svg")
+
+
 def padlock_image(width=96, height=64):
     """A simple padlock: one byte per pixel, 0xe0 for the background and 0x30 for the lock."""
     bg, ink = 0xE0, 0x30

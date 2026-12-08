@@ -37,6 +37,14 @@
       }
     },
     {
+      "name": "constant-time",
+      "displayName": "Constant-time S-box",
+      "description": "Release build that computes the S-box and MixColumns products without tables (chapter 16).",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build-constant-time",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "AES_CONSTANT_TIME": "ON" }
+    },
+    {
       "name": "analyzer",
       "displayName": "Clang Static Analyzer",
       "description": "Configure under scan-build, which supplies its own compiler wrapper through CC.",
@@ -49,6 +57,7 @@
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
     { "name": "sanitize", "configurePreset": "sanitize" },
+    { "name": "constant-time", "configurePreset": "constant-time" },
     { "name": "analyzer", "configurePreset": "analyzer" }
   ],
   "testPresets": [
@@ -59,6 +68,7 @@
     },
     { "name": "debug", "inherits": "base", "configurePreset": "debug" },
     { "name": "release", "inherits": "base", "configurePreset": "release" },
-    { "name": "sanitize", "inherits": "base", "configurePreset": "sanitize" }
+    { "name": "sanitize", "inherits": "base", "configurePreset": "sanitize" },
+    { "name": "constant-time", "inherits": "base", "configurePreset": "constant-time" }
   ]
 }

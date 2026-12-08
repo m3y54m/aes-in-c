@@ -69,16 +69,34 @@ uint8_t compute_sbox_entry(uint8_t x)
     return result ^ SBOX_AFFINE_CONSTANT;
 }
 
+uint8_t sbox_value(uint8_t x)
+{
+#ifdef AES_CONSTANT_TIME
+    return ct_sbox(x); // computed every time: no secret-dependent memory access (chapter 16)
+#else
+    return aes_sbox[x]; // a table lookup: fast and simple, but it can leak through the cache (chapter 16)
+#endif
+}
+
+uint8_t inv_sbox_value(uint8_t x)
+{
+#ifdef AES_CONSTANT_TIME
+    return ct_inv_sbox(x);
+#else
+    return aes_inv_sbox[x];
+#endif
+}
+
 void sub_bytes(aes_state_t* state)
 {
     for (int r = 0; r < AES_STATE_DIM; r++)
         for (int c = 0; c < AES_STATE_DIM; c++)
-            (*state)[r][c] = aes_sbox[(*state)[r][c]];
+            (*state)[r][c] = sbox_value((*state)[r][c]);
 }
 
 void inv_sub_bytes(aes_state_t* state)
 {
     for (int r = 0; r < AES_STATE_DIM; r++)
         for (int c = 0; c < AES_STATE_DIM; c++)
-            (*state)[r][c] = aes_inv_sbox[(*state)[r][c]];
+            (*state)[r][c] = inv_sbox_value((*state)[r][c]);
 }

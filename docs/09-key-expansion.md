@@ -197,7 +197,7 @@ Only `temp[0]` gets Rcon, because the Rcon word is `[rc, 00, 00, 00]` and XOR wi
 
 ## A surprising property
 
-Each step of the expansion can be run backwards: from **any** Nk consecutive words you can recompute all the others, including the cipher key. For AES-128 that means the *last* round key alone reveals the key. Side-channel attacks ([chapter 17](17-using-aes-safely.md)) often target the last round for exactly this reason.
+Each step of the expansion can be run backwards: from **any** Nk consecutive words you can recompute all the others, including the cipher key. For AES-128 that means the *last* round key alone reveals the key. Side-channel attacks ([chapter 16](16-constant-time.md)) often target the last round for exactly this reason.
 
 ## Try it yourself
 

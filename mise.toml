@@ -60,6 +60,10 @@ run = "./build/aes_trace"
 description = "Build and test with optimisations"
 run = ["cmake --preset release", "cmake --build --preset release", "ctest --preset release"]
 
+[tasks."constant-time"]
+description = "Build and test with the constant-time S-box (chapter 16)"
+run = ["cmake --preset constant-time", "cmake --build --preset constant-time", "ctest --preset constant-time"]
+
 [tasks.sanitize]
 description = "Build and test with AddressSanitizer and UndefinedBehaviorSanitizer"
 run = ["cmake --preset sanitize", "cmake --build --preset sanitize", "ctest --preset sanitize"]
@@ -130,4 +134,4 @@ run = "sh animations/render.sh"
 
 [tasks.check]
 description = "Run every check that CI runs"
-depends = ["test", "release", "sanitize", "lint", "analyze", "docs", "test:animations"]
+depends = ["test", "release", "constant-time", "sanitize", "lint", "analyze", "docs", "test:animations"]

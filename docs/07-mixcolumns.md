@@ -118,6 +118,15 @@ static const uint8_t MIX_MATRIX[AES_STATE_DIM][AES_STATE_DIM] = {
     {0x03, 0x01, 0x01, 0x02},
 };
 
+static uint8_t field_mul(uint8_t a, uint8_t b)
+{
+#ifdef AES_CONSTANT_TIME
+    return ct_mul(a, b);
+#else
+    return gf_mul(a, b);
+#endif
+}
+
 static void multiply_each_column(aes_state_t* state, const uint8_t matrix[AES_STATE_DIM][AES_STATE_DIM])
 {
     for (int c = 0; c < AES_STATE_DIM; c++)
@@ -130,7 +139,7 @@ static void multiply_each_column(aes_state_t* state, const uint8_t matrix[AES_ST
         {
             uint8_t sum = 0;
             for (int k = 0; k < AES_STATE_DIM; k++)
-                sum = gf_add(sum, gf_mul(matrix[r][k], column[k]));
+                sum = gf_add(sum, field_mul(matrix[r][k], column[k]));
             (*state)[r][c] = sum;
         }
     }
@@ -147,7 +156,7 @@ void inv_mix_columns(aes_state_t* state)
 }
 ```
 
-Note the copy into `column[]`: each output byte needs all four *original* input bytes, so we can't overwrite the state while we are still reading it.
+Note the copy into `column[]`: each output byte needs all four *original* input bytes, so we can't overwrite the state while we are still reading it. `field_mul()` is `gf_mul()` in a normal build; [chapter 16](16-constant-time.md) explains its constant-time twin `ct_mul()`.
 
 > [!TIP]
 > Real implementations usually hard-code the equations with `gf_xtime` instead of calling a general `gf_mul`, or merge SubBytes, ShiftRows and MixColumns into big precomputed "T-tables". This code favours readability.

@@ -43,6 +43,12 @@ jobs:
             cc: clang-21
             preset: release
             install_llvm: true
+          # The constant-time S-box of chapter 16: every test runs without tables.
+          - name: Clang 21 · Linux · constant-time
+            os: ubuntu-24.04
+            cc: clang-21
+            preset: constant-time
+            install_llvm: true
           # GCC, to show the code is portable standard C, not Clang-specific.
           - name: GCC · Linux
             os: ubuntu-24.04

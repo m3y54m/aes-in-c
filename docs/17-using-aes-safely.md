@@ -34,15 +34,7 @@ None of the modes above detects **tampering**: an attacker can change `$100` int
 
 ## Side-channel attacks
 
-A cipher can be mathematically perfect and still leak its key through **how** it runs:
-
-- **Cache-timing attacks:** this implementation looks up secret-dependent bytes in the S-box table ([chapter 5](05-subbytes.md)). Which parts of the table end up in the CPU cache depends on the key, and attackers have recovered full AES keys by measuring memory access times, even across processes and virtual machines.
-- **Timing of `gf_mul`:** the `if (b & 1)` branch takes different paths depending on secret data.
-- **Power analysis and electromagnetic leaks** are a major concern on smart cards and microcontrollers.
-
-> 💡 **Everyday picture: the safe-cracker.** In films, a safe-cracker presses an ear to the safe and listens to the clicks of the dial. The lock's design is perfectly fine; the *sound it makes while working* gives the combination away. Side-channel attacks listen to the "clicks" of a computer: how long an operation takes, which memory it touches, how much power it draws.
-
-Defences include **hardware AES instructions** (AES-NI on x86, ARMv8 Crypto Extensions) which run in constant time, **bitsliced** software implementations without table lookups, and masking techniques on embedded devices.
+A cipher can be mathematically perfect and still leak its key through **how** it runs: its timing, its memory accesses, its power use. Table lookups like the S-box in this code are the classic example. [Chapter 16](16-constant-time.md) shows the leak and an implementation without it; real libraries use hardware AES instructions or bitslicing.
 
 ## Other practical concerns
 
@@ -71,4 +63,4 @@ Defences include **hardware AES instructions** (AES-NI on x86, ARMv8 Crypto Exte
 
 ---
 
-[⬅ Chapter 15: GCM](15-gcm.md) | Next: [Glossary and references ➡](glossary.md)
+[⬅ Chapter 16: Constant-time AES](16-constant-time.md) | Next: [Glossary and references ➡](glossary.md)

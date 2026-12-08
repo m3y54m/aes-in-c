@@ -25,7 +25,7 @@ the AES building blocks, alongside static diagrams and worked examples.
 | **II. The four round steps** | [5. SubBytes](docs/05-subbytes.md)<br>[6. ShiftRows](docs/06-shiftrows.md)<br>[7. MixColumns](docs/07-mixcolumns.md)<br>[8. AddRoundKey](docs/08-addroundkey.md) |
 | **III. Putting it together** | [9. Key expansion](docs/09-key-expansion.md)<br>[10. Encryption](docs/10-encryption.md)<br>[11. Decryption](docs/11-decryption.md) |
 | **IV. Modes of operation** | [12. The key context and ECB](docs/12-modes-and-ecb.md)<br>[13. CBC and padding](docs/13-cbc-and-padding.md)<br>[14. CTR mode](docs/14-ctr.md)<br>[15. GCM: authenticated encryption](docs/15-gcm.md) |
-| **V. The real world** | [17. Using AES safely](docs/17-using-aes-safely.md)<br>[Glossary and references](docs/glossary.md) |
+| **V. The real world** | [16. Constant-time AES](docs/16-constant-time.md)<br>[17. Using AES safely](docs/17-using-aes-safely.md)<br>[Glossary and references](docs/glossary.md) |
 
 ## Progress and roadmap
 
@@ -49,10 +49,7 @@ The AES building blocks, in the order the course covers them. Each step has its 
 - [x] CBC mode: chaining blocks together, and padding messages that are not a whole number of blocks ([chapter 13](docs/13-cbc-and-padding.md))
 - [x] CTR mode: turning AES into a stream cipher, so messages of any length need no padding ([chapter 14](docs/14-ctr.md))
 - [x] GCM: CTR mode plus GHASH authentication in GF(2¹²⁸), so tampering is detected ([chapter 15](docs/15-gcm.md))
-
-### Remaining: modes of operation and hardening
-
-- [ ] Constant-time S-box: no table lookups, so the key cannot leak through cache timing
+- [x] Constant-time S-box: no table lookups, so the key cannot leak through cache timing ([chapter 16](docs/16-constant-time.md))
 
 ## Quick start
 

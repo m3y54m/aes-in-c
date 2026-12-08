@@ -108,13 +108,24 @@ Since the S-box maps the 256 byte values to 256 *different* values (it is a **pe
 [src/sub_bytes.c](../src/sub_bytes.c) contains both tables (`aes_sbox`, `aes_inv_sbox`) and the two state operations:
 
 ```c
+uint8_t sbox_value(uint8_t x)
+{
+#ifdef AES_CONSTANT_TIME
+    return ct_sbox(x); // computed every time: no secret-dependent memory access (chapter 16)
+#else
+    return aes_sbox[x]; // a table lookup: fast and simple, but it can leak through the cache (chapter 16)
+#endif
+}
+
 void sub_bytes(aes_state_t* state)
 {
     for (int r = 0; r < AES_STATE_DIM; r++)
         for (int c = 0; c < AES_STATE_DIM; c++)
-            (*state)[r][c] = aes_sbox[(*state)[r][c]];
+            (*state)[r][c] = sbox_value((*state)[r][c]);
 }
 ```
+
+In a normal build `sbox_value(x)` is just `aes_sbox[x]`. [Chapter 16](16-constant-time.md) explains the other branch, which computes the S-box instead of looking it up.
 
 It also contains `compute_sbox_entry()`, which builds an entry from scratch using the two steps above:
 
@@ -148,7 +159,7 @@ The cipher itself never calls it; the test `test_sub_bytes()` in [tests/test_ste
 ```
 
 > [!WARNING]
-> **Side channels.** Looking up a secret byte in a table means the memory address depends on secret data. On real CPUs, cache timing can leak which table entries were used, and attacks based on this have recovered AES keys. Production code uses constant-time "bitsliced" implementations or hardware AES instructions instead. See [chapter 17](17-using-aes-safely.md).
+> **Side channels.** Looking up a secret byte in a table means the memory address depends on secret data. On real CPUs, cache timing can leak which table entries were used, and attacks based on this have recovered AES keys. Production code uses constant-time "bitsliced" implementations or hardware AES instructions instead. [Chapter 16](16-constant-time.md) shows the leak and computes the S-box without a table.
 
 ## Try it yourself
 

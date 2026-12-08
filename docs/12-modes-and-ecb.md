@@ -51,7 +51,7 @@ aes_clear(&ctx);                              // wipe the round keys when done
 Encrypting a 1 MiB file with AES-128 means 65 536 blocks, so without a context the key is expanded 65 536 times instead of once. How much that costs depends on how fast the block itself is:
 
 - **In this teaching code**, timing 65 536 blocks both ways shows a difference of only a few percent. The key expansion is cheap compared with the deliberately simple MixColumns, which calls the general `gf_mul()` 64 times per round.
-- **In fast implementations** (hardware AES instructions, chapter 16) a whole block takes only a few dozen CPU cycles, and the key expansion is no longer small next to it.
+- **In fast implementations** (hardware AES instructions, [chapter 16](16-constant-time.md#what-real-implementations-do)) a whole block takes only a few dozen CPU cycles, and the key expansion is no longer small next to it.
 
 Speed is not the only reason, though. With a context, the round keys live in one place that is wiped exactly once, and the modes in the next chapters get a natural interface: "encrypt this message with this prepared key".
 

@@ -44,7 +44,7 @@ void rot_word(uint8_t word[AES_WORD_SIZE])
 void sub_word(uint8_t word[AES_WORD_SIZE])
 {
     for (int i = 0; i < AES_WORD_SIZE; i++)
-        word[i] = aes_sbox[word[i]];
+        word[i] = sbox_value(word[i]);
 }
 
 void aes_expand_key(uint8_t* expanded_key, const uint8_t* key, aes_key_size_t key_size, size_t expanded_key_size)

@@ -40,6 +40,7 @@ Every chapter covers **one idea** and follows the same pattern:
 | 14 | [CTR mode](14-ctr.md) | AES as a stream cipher; why a nonce must never repeat | [mode_ctr.c](../src/mode_ctr.c) |
 | 15 | [GCM](15-gcm.md) | Authenticated encryption: a tag computed in GF(2¹²⁸) detects every change | [mode_gcm.c](../src/mode_gcm.c) |
 | **Part V: The real world** | | | |
+| 16 | [Constant-time AES](16-constant-time.md) | Side channels; computing the S-box without tables or secret branches | [constant_time.c](../src/constant_time.c) |
 | 17 | [Using AES safely](17-using-aes-safely.md) | Modes of operation, authentication, side channels | |
 | | [Glossary and references](glossary.md) | All the terms in one place, plus further reading | |
 

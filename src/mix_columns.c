@@ -26,6 +26,16 @@ static const uint8_t INV_MIX_MATRIX[AES_STATE_DIM][AES_STATE_DIM] = {
     {0x0b, 0x0d, 0x09, 0x0e},
 };
 
+/** @brief Multiplication in GF(2^8): gf_mul(), or its constant-time twin (chapter 16). */
+static uint8_t field_mul(uint8_t a, uint8_t b)
+{
+#ifdef AES_CONSTANT_TIME
+    return ct_mul(a, b);
+#else
+    return gf_mul(a, b);
+#endif
+}
+
 /** @brief Replaces every column of the state with (matrix x column). */
 static void multiply_each_column(aes_state_t* state, const uint8_t matrix[AES_STATE_DIM][AES_STATE_DIM])
 {
@@ -39,7 +49,7 @@ static void multiply_each_column(aes_state_t* state, const uint8_t matrix[AES_ST
         {
             uint8_t sum = 0;
             for (int k = 0; k < AES_STATE_DIM; k++)
-                sum = gf_add(sum, gf_mul(matrix[r][k], column[k]));
+                sum = gf_add(sum, field_mul(matrix[r][k], column[k]));
             (*state)[r][c] = sum;
         }
     }

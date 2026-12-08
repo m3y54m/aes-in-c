@@ -14,8 +14,10 @@
 | **Branch number** | The minimum number of non-zero bytes in the input plus output of a linear map. 5 for MixColumns (the maximum). | [7](07-mixcolumns.md) |
 | **CBC** | Cipher Block Chaining mode: each plaintext block is XORed with the previous ciphertext block before encryption. | [13](13-cbc-and-padding.md) |
 | **Byte** | 8 bits; a value from `0x00` to `0xff`. Also an element of GF(2⁸). | [3](03-bytes-and-the-state.md) |
+| **Cache line** | The unit (usually 64 bytes) in which a CPU moves memory into its cache; which lines are cached can leak table indices. | [16](16-constant-time.md) |
 | **Ciphertext** | The encrypted output. | [1](01-cryptography-basics.md) |
 | **Confusion** | Making the relationship between key and ciphertext complex. Provided by SubBytes. | [1](01-cryptography-basics.md) |
+| **Constant-time code** | Code whose branches, memory addresses and instruction timings never depend on secret data. | [16](16-constant-time.md) |
 | **CTR** | Counter mode: AES encrypts a counter to make a keystream that is XORed with the message. | [14](14-ctr.md) |
 | **Diffusion** | Spreading the influence of each input bit over the whole output. Provided by ShiftRows and MixColumns. | [1](01-cryptography-basics.md) |
 | **ECB** | Electronic Codebook mode: every block encrypted on its own. Leaks repeated blocks; never use it for real data. | [12](12-modes-and-ecb.md) |
@@ -30,6 +32,7 @@
 | **Key context** | An expanded key kept in memory so many blocks can be encrypted without repeating the key expansion. | [12](12-modes-and-ecb.md) |
 | **Key whitening** | XORing key material before the first and after the last operation. | [8](08-addroundkey.md) |
 | **Mode of operation** | A recipe for using a block cipher on messages of any length: ECB, CBC, CTR, GCM, ... | [12](12-modes-and-ecb.md) |
+| **Mask** | A value that is all zeros or all ones, used with AND to replace an `if` on secret data. | [16](16-constant-time.md) |
 | **MixColumns** | Multiplication of each column by a fixed matrix in GF(2⁸). | [7](07-mixcolumns.md) |
 | **Nb, Nk, Nr** | Block length in words (4), key length in words (4/6/8), number of rounds (10/12/14). | [2](02-aes-at-a-glance.md) |
 | **Padding** | Bytes added to a message so it fills a whole number of blocks; PKCS#7 adds n bytes of value n. | [13](13-cbc-and-padding.md) |
@@ -42,7 +45,7 @@
 | **RotWord** | Rotates a 4-byte word one byte to the left. Used in the key expansion. | [9](09-key-expansion.md) |
 | **S-box** | The 256-entry substitution table used by SubBytes and SubWord. | [5](05-subbytes.md) |
 | **ShiftRows** | Rotates row `r` of the state left by `r` positions. | [6](06-shiftrows.md) |
-| **Side-channel attack** | Recovering secrets from timing, power use, cache behaviour, etc., instead of from the math. | [17](17-using-aes-safely.md) |
+| **Side-channel attack** | Recovering secrets from timing, power use, cache behaviour, etc., instead of from the math. | [16](16-constant-time.md) |
 | **SPN** | Substitution-permutation network: the cipher structure AES uses. | [2](02-aes-at-a-glance.md) |
 | **State** | The 4×4 byte grid that AES transforms, filled column by column. | [3](03-bytes-and-the-state.md) |
 | **SubBytes** | Replaces each state byte with its S-box value. | [5](05-subbytes.md) |
