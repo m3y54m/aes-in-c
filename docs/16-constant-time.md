@@ -1,4 +1,4 @@
-# Chapter 16: Constant-Time AES: Closing the Side Channels
+# Chapter 16: Constant-Time AES: Avoiding Timing Leaks
 
 > **Goals:** see how a perfectly correct AES implementation can leak its key through timing, learn the rules for writing constant-time code, and replace the S-box table and the branches in GF(2⁸) multiplication with code that does the same work whatever the secret is.
 
@@ -16,9 +16,9 @@ This is not a theoretical worry. Daniel Bernstein recovered an AES key from a se
 
 SubBytes looks up `aes_sbox[x]` ([chapter 5](05-subbytes.md)). In the first round, `x = plaintext byte ⊕ key byte`, so **the memory address depends on the key**. The CPU doesn't fetch single bytes from memory, it fetches whole **cache lines** of 64 bytes and keeps them in a small, fast cache. The 256-byte S-box occupies 4 cache lines. Which ones are in the cache afterwards depends on which entries were used, and an attacker who shares the cache can measure that (by timing their own memory accesses):
 
-![The S-box divided into four cache lines of 64 bytes; looking up S(53) loads line 1, which tells an attacker that the top two bits of the index are 01, and therefore the top two bits of the key byte](images/cache-timing.svg)
+![The S-box divided into four cache lines of 64 bytes. In this simplified picture, looking up S(53) loads line 1, which would reveal the top two bits of the index](images/cache-timing.svg)
 
-Each observed lookup reveals the top two bits of `plaintext ⊕ key`, and with a known plaintext, of the key byte. Repeat with many plaintexts, use finer measurements and later rounds, and the whole key falls out.
+In this simplified picture, one observed lookup reveals the top two bits of `plaintext ⊕ key`, and with a known plaintext, of the key byte. A real attack is less direct: the attacker usually cannot watch a single lookup, only which cache lines were touched across many of them, and the practical attacks have mostly targeted large T-tables rather than a 256-byte S-box. The idea is the same. The address depends on the key, and the cache remembers the address. Repeat with many plaintexts, use finer measurements and later rounds, and the whole key can fall out.
 
 ### Leak 2: branches on secret data
 
@@ -130,9 +130,9 @@ C makes **no promise** about timing. The compiler is free to turn masks into bra
 
 | | `gf_mul()` (with `if`) | `ct_mul()` (with masks) |
 |---|---|---|
-| Clang 21, `-O0` | a conditional jump on `b & 1`: depends on the data | only the loop's jumps |
-| Clang 21, `-O2` | no data-dependent jump: Clang turned the `if` into masks itself | no data-dependent jump |
-| GCC, `-O2` | masks for the `if`, a conditional move (`cmov`) for `xtime` | no data-dependent jump |
+| Clang 21.1, `-O0` | a conditional jump on `b & 1`: depends on the data | only the loop's jumps |
+| Clang 21.1, `-O2` | no data-dependent jump: masks for the `if`, a conditional move (`cmov`) for `xtime` | no data-dependent jump |
+| GCC 15, `-O2` | masks for the `if`, a `cmov` for `xtime`; the only jump is the loop counter | no data-dependent jump |
 
 So the readable code *happens* to be branch-free with these optimising compilers, but not without optimisation, and the next compiler version or another processor may differ. A `cmov` runs in constant time on current x86 processors, but no standard promises that either. The S-box table is a different matter: no compiler can turn `aes_sbox[x]` into something that doesn't touch the address of entry x. Constant-time code has to be **checked**, not assumed:
 

@@ -180,7 +180,7 @@ If the final round had MixColumns, an attacker could simply apply InvMixColumns 
 
 ## How many rounds are enough?
 
-Thanks to ShiftRows + MixColumns, two rounds already give full diffusion ([chapter 6](06-shiftrows.md)). The designers proved that any 4-round differential or linear "trail" passes through at least 25 S-boxes, which makes these classic statistical attacks hopeless against more than a few rounds. The best known attacks of any kind break only reduced versions (about 7 of the 10 rounds of AES-128), so 10 rounds leaves a safety margin, with 2 more rounds for every extra 64 bits of key. Against the full cipher, the best known attacks are only marginally faster than brute force and completely impractical.
+Thanks to ShiftRows + MixColumns, two rounds already give full diffusion ([chapter 6](06-shiftrows.md)). The designers proved that any 4-round differential or linear "trail" passes through at least 25 S-boxes, which makes these classic statistical attacks hopeless against more than a few rounds. The best known single-key attacks break only reduced versions (about 7 of the 10 rounds of AES-128), so 10 rounds leaves a safety margin, with 2 more rounds for every extra 64 bits of key. Against the full cipher, those attacks are only marginally faster than brute force and completely impractical. Related-key attacks on AES-192 and AES-256 are stronger, but they need encryptions under several keys related in a way the attacker chose. That is not normal use of one random key, and it is not a reason to prefer AES-128.
 
 ## Try it yourself
 

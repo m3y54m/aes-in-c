@@ -12,7 +12,7 @@ AES itself, in chapters 1 to 11, encrypts exactly **one 16-byte block**. Chapter
 | Equal blocks and equal messages must look different | Chaining and a random **IV** (CBC), or a counter and a **nonce** (CTR) | [13](13-cbc-and-padding.md), [14](14-ctr.md) |
 | Messages aren't a whole number of blocks | **Padding** (CBC), or a stream mode that doesn't need it (CTR) | [13](13-cbc-and-padding.md), [14](14-ctr.md) |
 | Attackers can change ciphertext | **Authenticated encryption**: a tag checked before decrypting (GCM) | [15](15-gcm.md) |
-| Timing and caches can leak the key | **Constant-time code**: no secret branches or table lookups | [16](16-constant-time.md) |
+| Timing and caches can leak the key | Code written to avoid secret-dependent branches and lookups, then checked; not a guarantee by itself | [16](16-constant-time.md) |
 
 ## The checklist
 
@@ -50,7 +50,7 @@ Nothing in this layout is secret except the key. An attacker can read the header
 
 ## Choosing a key size
 
-**AES-128 is secure today**: the best known attacks are only marginally faster than trying all 2¹²⁸ keys ([chapter 10](10-encryption.md#how-many-rounds-are-enough)). **AES-256** costs about 40% more time (14 rounds instead of 10) and offers a larger margin, including against future quantum computers: Grover's algorithm would roughly halve the effective key length, leaving AES-256 with about 128 bits of security. Many standards now ask for AES-256 for long-term secrets.
+**AES-128 is secure today**: the best known attacks are only marginally faster than trying all 2¹²⁸ keys ([chapter 10](10-encryption.md#how-many-rounds-are-enough)). **AES-256** does 14 rounds instead of 10, so it generally takes more time, though not by a fixed percentage, and offers a larger margin, including against future quantum computers: Grover's algorithm would roughly halve the effective key length, leaving AES-256 with about 128 bits of security. Many standards now ask for AES-256 for long-term secrets.
 
 ## Why not use this repository for real data?
 

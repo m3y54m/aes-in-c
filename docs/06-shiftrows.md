@@ -31,7 +31,7 @@ As a formula: **`s'[r][c] = s[r][(c + r) mod 4]`**.
 
 ## Why: mixing *between* columns
 
-The next step, MixColumns ([chapter 7](07-mixcolumns.md)), mixes the four bytes **inside** each column, but never touches two columns at once. Without ShiftRows, the four columns would never interact: AES would fall apart into four independent 32-bit ciphers, and each could be attacked separately with only 2³² possibilities.
+The next step, MixColumns ([chapter 7](07-mixcolumns.md)), mixes the four bytes **inside** each column, but never touches two columns at once. Without ShiftRows, the state would stay in four separate 32-bit lanes. Each lane has only 2³² possible values, a codebook an attacker can tabulate, not a search over a 32-bit key. The key schedule would still mix the columns when it builds round keys, so the cipher would not literally split into four independent ciphers. ShiftRows is what mixes the state itself.
 
 ShiftRows fixes that. Look at where the four bytes of the original column 0 (`s00 s10 s20 s30`) end up: `s00` stays in column 0, `s10` moves to column 3, `s20` to column 2, `s30` to column 1. **Each byte of a column goes to a different column.** After the following MixColumns, each new column depends on bytes from all four old columns.
 

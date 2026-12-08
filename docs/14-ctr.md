@@ -75,7 +75,7 @@ The attacker never touched the key. Knowing one plaintext was enough.
 How to keep nonces unique:
 
 - **A message counter** (1, 2, 3, ...) is the simplest: it never repeats as long as the sender never forgets where it was, even after a crash or when restoring a backup.
-- **A random nonce** needs no state, but random values can collide. With 8 random bytes, a repeat becomes likely after about 2³² messages (the "birthday paradox"), which is why GCM ([chapter 15](15-gcm.md)) uses 12-byte nonces.
+- **A random nonce** needs no state, but random values can collide. With 8 random bytes, a repeat becomes likely after about 2³² messages (the "birthday paradox"). That is a reason to avoid short random nonces, not why GCM uses 12-byte ones. GCM's 96-bit IV is the length that becomes a counter block as `J0 = IV ‖ 1`, with no GHASH of the IV and a cleaner security argument ([chapter 15](15-gcm.md)). The extra length also pushes a random collision much further out.
 
 ## Flipping bits, invisibly
 
@@ -83,7 +83,7 @@ CTR has the same weakness as CBC, only worse: flipping a ciphertext bit flips th
 
 ### Example: changing $100 into $900 without the key
 
-The payment order from [chapter 13](13-cbc-and-padding.md#example-from-100-to-900), now in CTR mode. The digit `1` is `0x31` and `9` is `0x39`; they differ by `0x08`. The attacker XORs `0x08` into ciphertext byte 26, the position of the `1`:
+The payment order from [chapter 13](13-cbc-and-padding.md#example-from-100-to-900), now in CTR mode. The message is the 32-byte string `Pay to: Bob HallAmount:  $100.00`; the `|` below is only the demo's block separator, not part of the message. The digit `1` is `0x31` and `9` is `0x39`; they differ by `0x08`. The attacker XORs `0x08` into ciphertext byte 26, the position of the `1`:
 
 ```
 sent:             Pay to: Bob Hall | Amount:  $100.00

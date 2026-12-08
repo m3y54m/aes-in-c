@@ -73,7 +73,7 @@ That second point is a gift to an attacker. They can't read the message, but the
 
 ### Example: from $100 to $900
 
-`./build/aes_modes cbc` encrypts the payment order `Pay to: Bob Hall | Amount:  $100.00` (two blocks), then flips one bit of C1: bit 3 of byte 10, because `'1' = 0x31` and `'9' = 0x39` differ only there.
+`./build/aes_modes cbc` encrypts the 32-byte payment order `Pay to: Bob HallAmount:  $100.00` (two blocks, with no character between `Hall` and `Amount`). The `|` in the printout below is only a display separator between those blocks. The program then flips bit 3 of byte 10 of C1, because `'1' = 0x31` and `'9' = 0x39` differ only there. That `1` is byte 10 of the second block.
 
 ```
 sent:         Pay to: Bob Hall | Amount:  $100.00
@@ -98,7 +98,7 @@ Several schemes are in use. Here is what each one adds to the 5-byte message `HE
 | **ANSI X9.23** | `00` × 10, then `0b` | Read the last byte n, remove n bytes | Like PKCS#7, but only the count byte is checked. |
 | **Ciphertext stealing** ([SP 800-38A addendum](https://csrc.nist.gov/pubs/sp/800/38/a/sup/final)) | nothing | Rearranges the last two blocks instead | The ciphertext is exactly as long as the plaintext. More complex. |
 
-All the padding schemes share one rule: **padding is always added**, even when the message already fills its last block. Otherwise the receiver couldn't tell a message that ends in `0b` × 11 from a padded one.
+The schemes that can be removed without knowing the length — PKCS#7, bit padding and ANSI X9.23 — **always add padding**, even when the message already fills its last block. Otherwise the receiver couldn't tell a message that ends in `0b` × 11 from a padded one. Zero padding does not follow that rule, which is why a message ending in `00` is ambiguous, and ciphertext stealing adds nothing at all.
 
 This project implements **PKCS#7**: it's the one you are most likely to meet, and removing it is simple to explain and to check. The ideas below apply to the others as well.
 
@@ -163,7 +163,7 @@ Here is the core trick, for the last byte of a block C2. The attacker sends a tw
 
 At most 256 queries per byte reveal the whole message. Variants of this attack broke SSL 3.0 (POODLE, 2014), and timing differences in TLS's CBC handling made it work even when error messages were identical (Lucky Thirteen, 2013).
 
-`aes_pkcs7_unpad()` does two things right: it checks **all** 16 bytes of the last block without stopping at the first wrong one (so the time taken doesn't depend on where the padding breaks), and it reports every bad padding with the same error. But that is not a real defence: as long as a modified ciphertext gets decrypted at all, a careless caller can still leak the difference. The real fix is to check that the ciphertext is **authentic before decrypting it**, which is exactly what GCM does ([chapter 15](15-gcm.md)).
+`aes_pkcs7_unpad()` does two things right: it always scans all 16 bytes of the last block without stopping at the first wrong one (so the time taken doesn't depend on where the padding breaks), and it reports every bad padding with the same error. The check itself only requires the last n bytes to equal n; the earlier bytes of the block are data, not padding. But that is not a real defence: as long as a modified ciphertext gets decrypted at all, a careless caller can still leak the difference. The real fix is to check that the ciphertext is **authentic before decrypting it**, which is exactly what GCM does ([chapter 15](15-gcm.md)).
 
 ## Try it yourself
 

@@ -134,7 +134,8 @@ flowchart LR
     B --> C["Ch. 5-8<br/>The four steps"]
     C --> D["Ch. 9<br/>Key expansion"]
     D --> E["Ch. 10-11<br/>Encrypt & decrypt"]
-    E --> F["Ch. 12<br/>Real-world use"]
+    E --> F["Ch. 12-15<br/>Modes"]
+    F --> G["Ch. 16-17<br/>Real-world use"]
 ```
 
 ## Key takeaways

@@ -14,7 +14,7 @@ Its oldest job is **confidentiality**: letting two people talk over a channel th
 flowchart LR
     P["Plaintext<br/>'attack at dawn'"] --> E["Encrypt"]
     K1(["Key"]) --> E
-    E --> C["Ciphertext<br/>3925841d02dc..."]
+    E --> C["Ciphertext<br/>e7c4a19b..., illustrative"]
     C --> D["Decrypt"]
     K2(["Same key"]) --> D
     D --> P2["Plaintext<br/>'attack at dawn'"]
@@ -23,6 +23,8 @@ flowchart LR
 - **Plaintext:** the original, readable data.
 - **Ciphertext:** the scrambled output.
 - **Key:** a secret value that controls the scrambling. Without the key, decrypting should be practically impossible.
+
+The ciphertext in the picture is illustrative. It is not the AES encryption of "attack at dawn". The first real ciphertext in this course is the FIPS-197 vector under [Try it yourself](#try-it-yourself).
 
 ## Kerckhoffs's principle: the algorithm is not the secret
 
@@ -44,12 +46,12 @@ This is also why the *key size* matters so much. Think of a phone PIN:
 
 | | Symmetric (secret-key) | Asymmetric (public-key) |
 |--|--|--|
-| Keys | One shared secret key for both directions | A public key to encrypt, a private key to decrypt |
-| Examples | **AES**, ChaCha20, DES (obsolete) | RSA, elliptic-curve cryptography |
+| Keys | One shared secret key for both directions | A public/private pair. Who uses which key depends on the job |
+| Examples | **AES**, ChaCha20, DES (obsolete) | RSA; elliptic curves (signatures and key agreement, not a cipher by themselves) |
 | Speed | Very fast | Much slower |
-| Typical use | Encrypting the actual data | Exchanging the symmetric key, digital signatures |
+| Typical use | Encrypting the actual data | Agreeing a symmetric key, signatures, and sometimes encrypting a short value |
 
-> 💡 **Everyday picture.** A symmetric cipher is a **lockbox with two copies of the same key**: you and your friend can both lock and unlock it, but you first have to get a key copy to your friend somehow. An asymmetric cipher is like handing out **open padlocks**: anyone can snap one shut on a box addressed to you, but only you have the key that opens them.
+> 💡 **Everyday picture.** A symmetric cipher is a **lockbox with two copies of the same key**: you and your friend can both lock and unlock it, but you first have to get a key copy to your friend somehow. Public-key *encryption* is like handing out **open padlocks**: anyone can snap one shut on a box addressed to you, but only you have the key that opens them. That picture is not the whole of public-key cryptography. A signature runs the other way: the private key signs, and anyone with the public key checks it. Key agreement lets two parties build a shared secret without either one encrypting it.
 
 In practice they work together: when you open an `https://` web page, public-key cryptography is used to agree on a fresh secret key, and then **AES** (or ChaCha20) encrypts the traffic.
 
@@ -64,7 +66,7 @@ AES_Encrypt(key, 16-byte block) -> 16-byte block
 AES_Decrypt(key, 16-byte block) -> 16-byte block
 ```
 
-The name says it all: the block is the cipher's **indivisible unit**. AES does not encrypt the 16 bytes one after another; it mixes them all together, so every bit of the ciphertext block depends on every bit of the plaintext block (see [confusion and diffusion](#confusion-and-diffusion) below). That is why you cannot encrypt only part of a block, and why changing a single byte changes the whole block. A stream cipher is different: each output byte is just the matching input byte XORed with the next byte of a keystream generated from the key, so it can stop after any byte.
+The name says it all: the block is the cipher's **indivisible unit**. AES does not encrypt the 16 bytes one after another; it mixes them all together, so every bit of the ciphertext block depends on every bit of the plaintext block (see [confusion and diffusion](#confusion-and-diffusion) below). That is why you cannot encrypt only part of a block, and why a one-byte change does not stay in one byte of the ciphertext. A stream cipher is different: each output byte is just the matching input byte XORed with the next byte of a keystream generated from a key and a nonce (or other initial state), so it can stop after any byte. The same key and nonce must not be used twice: that reuses the keystream.
 
 Encrypting longer messages requires a **mode of operation** that applies the block cipher many times in a careful way. That is the topic of [chapter 12](12-modes-and-ecb.md) and the chapters after it.
 
@@ -115,9 +117,9 @@ A good block cipher shows the **avalanche effect**: flipping a single input bit 
 > - **Diffusion** is the kneading: fold, stretch, fold again, and after a few rounds the colour has spread through the *whole* lump. You can no longer point at "where the drop was".
 > - **Confusion** is like a secret recipe that changes *how* each fold is done in a complicated way, so that even watching the result you can't work backwards to the recipe.
 >
-> AES does the same to bits: every round "folds" the block, and after a few rounds one changed input bit has coloured all 128 output bits.
+> AES does the same to bits: every round "folds" the block, and after a few rounds one changed input bit has spread through it. On average about half of the 128 output bits flip, not necessarily every bit.
 
-Compare with the Caesar cipher: change one letter of the plaintext, `HELLO` → `HELLP`, and exactly one letter of the ciphertext changes, `KHOOR` → `KHOOS`. No diffusion at all, so the ciphertext leaks the structure of the message. With AES, changing a single bit of a 16-byte block changes the entire ciphertext block (see "Try it yourself" below).
+Compare with the Caesar cipher: change one letter of the plaintext, `HELLO` → `HELLP`, and exactly one letter of the ciphertext changes, `KHOOR` → `KHOOS`. No diffusion at all, so the ciphertext leaks the structure of the message. With AES, changing a single bit of a 16-byte block scrambles the ciphertext: about half the bits flip, so the block no longer looks related to the original (see "Try it yourself" below).
 
 Each step of AES has a specific job in reaching these goals. You will meet them one by one:
 

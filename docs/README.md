@@ -26,7 +26,7 @@ Every chapter covers **one idea** and follows the same pattern:
 | 3 | [Bytes, words and the state](03-bytes-and-the-state.md) | Hex notation, XOR, and how 16 bytes become a 4×4 grid | [aes.c](../src/aes.c) |
 | 4 | [Finite field math](04-finite-field-math.md) | The "byte arithmetic" AES uses: GF(2⁸) | [gf256.c](../src/gf256.c) |
 | **Part II: The four round steps** | | | |
-| 5 | [SubBytes](05-subbytes.md) | The S-box, the only non-linear step | [sub_bytes.c](../src/sub_bytes.c) |
+| 5 | [SubBytes](05-subbytes.md) | The S-box, the only non-affine step | [sub_bytes.c](../src/sub_bytes.c) |
 | 6 | [ShiftRows](06-shiftrows.md) | Spreading bytes across columns | [shift_rows.c](../src/shift_rows.c) |
 | 7 | [MixColumns](07-mixcolumns.md) | Mixing the bytes inside each column | [mix_columns.c](../src/mix_columns.c) |
 | 8 | [AddRoundKey](08-addroundkey.md) | Bringing the secret key in | [add_round_key.c](../src/add_round_key.c) |

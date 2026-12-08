@@ -50,7 +50,7 @@ Everything the course implements, in the order it covers it. Each step has its o
 - [x] CBC mode: chaining blocks together, and padding messages that are not a whole number of blocks ([chapter 13](docs/13-cbc-and-padding.md))
 - [x] CTR mode: turning AES into a stream cipher, so messages of any length need no padding ([chapter 14](docs/14-ctr.md))
 - [x] GCM: CTR mode plus GHASH authentication in GF(2¹²⁸), so tampering is detected ([chapter 15](docs/15-gcm.md))
-- [x] Constant-time S-box: no table lookups, so the key cannot leak through cache timing ([chapter 16](docs/16-constant-time.md))
+- [x] Constant-time S-box: computed instead of looked up, which removes the table-lookup leak that cache attacks use. Not a guarantee against every side channel ([chapter 16](docs/16-constant-time.md))
 
 ## Quick start
 

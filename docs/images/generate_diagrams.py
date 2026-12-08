@@ -1365,8 +1365,8 @@ def cache_timing():
         (f"{p:02x} ⊕ {k:02x} = {index:02x}", INK, "normal"),
         ("", INK, "normal"),
         (f"The lookup of S({index:02x}) loads cache line {index >> 6}.", INK, "normal"),
-        ("An attacker who sees which line was", MUTED, "normal"),
-        ("loaded learns the top 2 bits of the index:", MUTED, "normal"),
+        ("Simplified: if that one line were visible,", MUTED, "normal"),
+        ("it would show the top 2 bits of the index:", MUTED, "normal"),
         (f"index = {index >> 6:02b}xx xxxx, so", MUTED, "normal"),
         ("key byte = index ⊕ plaintext byte", INK, "bold"),
         (f"= {index >> 6:02b}xx xxxx ⊕ {p >> 4:04b} {p & 15:04b}", INK, "bold"),
@@ -1381,7 +1381,7 @@ def cache_timing():
     svg.text(
         450,
         y0 + 16 * ch + 32,
-        "A constant-time implementation never uses a secret as a memory address: it computes S(x) instead.",
+        "A constant-time build aims to compute S(x) instead of looking it up. That is a goal, not a guarantee.",
         size=12,
         fill=MUTED,
     )

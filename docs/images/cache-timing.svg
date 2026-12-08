@@ -527,8 +527,8 @@
 <text x="590" y="114" font-family="'JetBrains Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500" fill="#1e293b">78 ⊕ 2b = 53</text>
 <text x="590" y="138" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#1e293b"></text>
 <text x="590" y="162" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#1e293b">The lookup of S(53) loads cache line 1.</text>
-<text x="590" y="186" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">An attacker who sees which line was</text>
-<text x="590" y="210" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">loaded learns the top 2 bits of the index:</text>
+<text x="590" y="186" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">Simplified: if that one line were visible,</text>
+<text x="590" y="210" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">it would show the top 2 bits of the index:</text>
 <text x="590" y="234" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">index = 01xx xxxx, so</text>
 <text x="590" y="258" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="600" fill="#1e293b">key byte = index <tspan font-family="'JetBrains Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace">⊕</tspan> plaintext byte</text>
 <text x="590" y="282" font-family="'JetBrains Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="700" fill="#1e293b">= 01xx xxxx ⊕ 0111 1000</text>
@@ -536,5 +536,5 @@
 <text x="590" y="330" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#1e293b"></text>
 <text x="590" y="354" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">Many messages and finer measurements</text>
 <text x="590" y="378" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="400" fill="#64748b">reveal the rest of every key byte.</text>
-<text x="450" y="454" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="400" fill="#64748b">A constant-time implementation never uses a secret as a memory address: it computes S(x) instead.</text>
+<text x="450" y="454" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" font-weight="400" fill="#64748b">A constant-time build aims to compute S(x) instead of looking it up. That is a goal, not a guarantee.</text>
 </svg>

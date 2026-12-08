@@ -1,18 +1,18 @@
 # Chapter 5: SubBytes and the S-box
 
-> **Goals:** understand why AES needs a non-linear step, how the S-box table is built from GF(2⁸) math, and how SubBytes uses it.
+> **Goals:** understand why AES needs a non-affine step, how the S-box table is built from GF(2⁸) math, and how SubBytes uses it.
 
-## Why: the only non-linear step
+## Why: the only non-affine step
 
 Look at the other three steps:
 
-- **ShiftRows** only moves bytes around.
-- **MixColumns** is a matrix multiplication.
-- **AddRoundKey** is an XOR.
+- **ShiftRows** only moves bytes around. That move is linear: `ShiftRows(a ⊕ b) = ShiftRows(a) ⊕ ShiftRows(b)`.
+- **MixColumns** is a matrix multiplication over GF(2⁸). That is linear over bits too, but it is multiplication and XOR, not "just XORs".
+- **AddRoundKey** is an XOR with the round key. It is **affine**, not linear: `f(a ⊕ b) = f(a) ⊕ f(b)` fails unless that round key is zero.
 
-All three are **linear** (over bits, they are just XORs of bits). A composition of linear functions is still linear. If AES consisted only of these, the whole cipher would collapse into one big system of linear equations relating plaintext bits, ciphertext bits and key bits. An attacker with a handful of plaintext/ciphertext pairs could solve it with high-school Gaussian elimination, in milliseconds.
+ShiftRows and MixColumns are linear, and AddRoundKey only adds a constant. Together they are an affine system: still a set of linear equations once the unknown key bits are moved to one side. If AES consisted only of these, an attacker with a handful of plaintext/ciphertext pairs could solve it with Gaussian elimination, in milliseconds.
 
-**SubBytes is the only non-linear step.** It provides the *confusion* from [chapter 1](01-cryptography-basics.md), and without it AES would be trivially broken.
+**SubBytes is the only step that is not affine.** It provides the *confusion* from [chapter 1](01-cryptography-basics.md), and without it AES would be trivially broken.
 
 ### Example: what "linear" means, and how to test it
 
@@ -170,7 +170,7 @@ The cipher itself never calls it; the test `test_sub_bytes()` in [tests/test_ste
 
 ## Key takeaways
 
-- SubBytes is the **only non-linear** part of AES; without it, AES could be solved like a linear equation system.
+- SubBytes is the **only non-affine** part of AES. ShiftRows and MixColumns are linear; AddRoundKey is affine. Without SubBytes, AES could be solved like a linear equation system.
 - Each S-box entry is **inverse in GF(2⁸)** followed by an **affine transform**; in practice it's a 256-byte lookup table.
 - The inverse S-box undoes it for decryption.
 

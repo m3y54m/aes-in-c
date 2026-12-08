@@ -5,8 +5,8 @@
  * @details Read docs/05-subbytes.md alongside this file.
  *
  * SubBytes replaces every byte of the state with S-box[byte]. The S-box is the
- * only non-linear part of AES and is what makes the cipher hard to "solve" with
- * linear algebra.
+ * only non-affine part of AES and is what makes the cipher hard to "solve" with
+ * linear algebra. ShiftRows and MixColumns are linear; AddRoundKey is affine.
  */
 
 #include "aes_internal.h"
