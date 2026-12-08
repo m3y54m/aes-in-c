@@ -38,6 +38,12 @@
  */
 #define AES_MAX_EXPANDED_KEY_SIZE 240
 
+/** @brief The size of a GCM authentication tag in bytes (chapter 15). */
+#define AES_GCM_TAG_SIZE 16
+
+/** @brief The recommended size of a GCM IV (nonce) in bytes: 96 bits. */
+#define AES_GCM_IV_SIZE 12
+
 /* ============================================================================
  * Public Enums and Typedefs
  * ========================================================================= */
@@ -214,6 +220,28 @@ aes_error_t aes_pkcs7_unpad(const uint8_t* buffer, size_t length, size_t* unpadd
  */
 aes_error_t aes_ctr_crypt(const aes_context_t* ctx, const uint8_t initial_counter[AES_BLOCK_SIZE], const uint8_t* input,
                           uint8_t* output, size_t length);
+
+/**
+ * @brief GCM mode: encrypts with CTR and computes a tag that authenticates the ciphertext and the
+ *        associated data (chapter 15).
+ *
+ * @param[in]  iv The IV (nonce). Use AES_GCM_IV_SIZE (12) bytes and NEVER reuse one with the same key.
+ * @param[in]  aad Associated data: authenticated, but not encrypted (e.g. a header). May be NULL if aad_length is 0.
+ * @param[out] tag The 16-byte authentication tag, sent along with the ciphertext.
+ * @return AES_SUCCESS, AES_ERROR_INVALID_ARGUMENT or AES_ERROR_INVALID_LENGTH (empty IV or message too long).
+ */
+aes_error_t aes_gcm_encrypt(const aes_context_t* ctx, const uint8_t* iv, size_t iv_length, const uint8_t* aad,
+                            size_t aad_length, const uint8_t* plaintext, uint8_t* ciphertext, size_t length,
+                            uint8_t tag[AES_GCM_TAG_SIZE]);
+
+/**
+ * @brief GCM mode decryption: checks the tag first and only decrypts if it matches.
+ * @return AES_SUCCESS, or AES_ERROR_AUTHENTICATION_FAILED if the ciphertext, the associated data, the IV or
+ *         the tag was changed; the output buffer is then left untouched.
+ */
+aes_error_t aes_gcm_decrypt(const aes_context_t* ctx, const uint8_t* iv, size_t iv_length, const uint8_t* aad,
+                            size_t aad_length, const uint8_t* ciphertext, uint8_t* plaintext, size_t length,
+                            const uint8_t tag[AES_GCM_TAG_SIZE]);
 
 /**
  * @brief Converts an AES error code to a human-readable string.

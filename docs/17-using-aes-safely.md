@@ -28,28 +28,9 @@ AES encrypts a counter to make a keystream that is XORed with the message: no pa
 
 ### GCM and other AEAD modes: what you should actually use
 
-None of the modes above detects **tampering**. An attacker can flip bits in a CTR ciphertext and the same bits flip in the decrypted plaintext.
+None of the modes above detects **tampering**: an attacker can change `$100` into `$900` without the key. **Authenticated encryption** (AEAD) adds a tag that detects every change. [Chapter 15](15-gcm.md) implements AES-GCM, the most widely used one, and compares it with AES-GCM-SIV, AES-CCM and ChaCha20-Poly1305.
 
-#### Example: changing $100 into $900 without the key
-
-Suppose a CTR-encrypted payment message contains `PAY $100`, and the attacker knows (or guesses) where the amount is. The digit `1` is `0x31` and `9` is `0x39`; they differ by `0x08`. The attacker XORs `0x08` into the matching ciphertext byte. When the bank decrypts, the keystream is removed as usual and out comes:
-
-```
-0x31 ⊕ 0x08 = 0x39     "PAY $100"  ->  "PAY $900"
-```
-
-The attacker never learned the key and never decrypted anything, yet changed the message in a meaningful way. Encryption hides content; it does **not** protect integrity.
-
-> 💡 **Everyday picture: a sealed envelope vs. a tamper-evident seal.** Encryption is an opaque envelope: nobody can read the letter. Authentication is the tamper-evident seal: if anybody opens or alters it, the recipient notices. You want both.
-
-**Authenticated encryption** (AEAD) modes combine encryption with a tag that proves the ciphertext wasn't modified:
-
-- **AES-GCM**: CTR mode + a polynomial MAC (GHASH). The most widely used, e.g. in TLS.
-- **AES-GCM-SIV**: like GCM, but much more forgiving if a nonce is accidentally reused.
-- **AES-CCM**: CTR + CBC-MAC, common in embedded and wireless protocols.
-- **ChaCha20-Poly1305**: a non-AES alternative, fast in software.
-
-**Rule of thumb: use an AEAD mode, never raw ECB/CBC/CTR, unless you really know why.**
+**Rule of thumb: use an AEAD mode, never raw ECB, CBC or CTR, unless you really know why.**
 
 ## Side-channel attacks
 
@@ -90,4 +71,4 @@ Defences include **hardware AES instructions** (AES-NI on x86, ARMv8 Crypto Exte
 
 ---
 
-[⬅ Chapter 14: CTR mode](14-ctr.md) | Next: [Glossary and references ➡](glossary.md)
+[⬅ Chapter 15: GCM](15-gcm.md) | Next: [Glossary and references ➡](glossary.md)

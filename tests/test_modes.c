@@ -298,6 +298,143 @@ static void test_ctr(void)
     aes_clear(&ctx);
 }
 
+/* ============================================================================
+ * Chapter 15: GCM (test cases from McGrew and Viega, "The Galois/Counter Mode
+ * of Operation", also used by NIST's GCM validation)
+ * ========================================================================= */
+
+struct gcm_case
+{
+    const char* name;
+    const char* key;
+    const char* iv;
+    const char* aad;
+    const char* plaintext;
+    const char* ciphertext;
+    const char* tag;
+};
+
+static const char* const GCM_KEY       = "feffe9928665731c6d6a8f9467308308";
+static const char* const GCM_IV        = "cafebabefacedbaddecaf888";
+static const char* const GCM_AAD       = "feedfacedeadbeeffeedfacedeadbeefabaddad2";
+static const char* const GCM_PLAINTEXT = "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a72"
+                                         "1c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39";
+
+static const struct gcm_case GCM_CASES[] = {
+    {"test case 1: nothing to encrypt", "00000000000000000000000000000000", "000000000000000000000000", "", "", "",
+     "58e2fccefa7e3061367f1d57a4e7455a"},
+    {"test case 2: one zero block", "00000000000000000000000000000000", "000000000000000000000000", "",
+     "00000000000000000000000000000000", "0388dace60b6a392f328c2b971b2fe78", "ab6e47d42cec13bdf53a67b21257bddf"},
+    {"test case 4: associated data, 60 bytes", "feffe9928665731c6d6a8f9467308308", "cafebabefacedbaddecaf888",
+     "feedfacedeadbeeffeedfacedeadbeefabaddad2",
+     "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657b"
+     "a"
+     "637b39",
+     "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973"
+     "d"
+     "58e091",
+     "5bc94fbc3221a5db94fae95ae7121a47"},
+    {"test case 6: 60-byte IV", "feffe9928665731c6d6a8f9467308308",
+     "9313225df88406e555909c5aff5269aa6a7a9538534f7da1e4c303d2a318a728c3c0c95156809539fcf0e2429a6b525416aedbf5a0de6a57a"
+     "6"
+     "37b39b",
+     "feedfacedeadbeeffeedfacedeadbeefabaddad2",
+     "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657b"
+     "a"
+     "637b39",
+     "8ce24998625615b603a033aca13fb894be9112a5c3a211a8ba262a3cca7e2ca701e4a9a4fba43c90ccdcb281d48c7c6fd62875d2aca417034"
+     "c"
+     "34aee5",
+     "619cc5aefffe0bfa462af43c1699d050"},
+    {"test case 16: AES-256", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308",
+     "cafebabefacedbaddecaf888", "feedfacedeadbeeffeedfacedeadbeefabaddad2",
+     "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657b"
+     "a"
+     "637b39",
+     "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0ab"
+     "c"
+     "c9f662",
+     "76fc6ece0f4e1768cddf8853bb2d551b"},
+};
+
+static void check_gcm_case(const struct gcm_case* tc)
+{
+    aes_context_t ctx;
+    uint8_t       iv[64];
+    uint8_t       aad[32];
+    uint8_t       plaintext[MAX_MESSAGE];
+    uint8_t       buffer[MAX_MESSAGE];
+    uint8_t       tag[AES_GCM_TAG_SIZE];
+    size_t        iv_len  = from_hex(tc->iv, iv, sizeof(iv));
+    size_t        aad_len = from_hex(tc->aad, aad, sizeof(aad));
+    size_t        len     = from_hex(tc->plaintext, plaintext, sizeof(plaintext));
+    init_hex(&ctx, tc->key);
+
+    CHECK(aes_gcm_encrypt(&ctx, iv, iv_len, aad, aad_len, plaintext, buffer, len, tag) == AES_SUCCESS);
+    if (!equals_hex(buffer, len, tc->ciphertext) || !equals_hex(tag, sizeof(tag), tc->tag))
+    {
+        fprintf(stderr, "FAIL GCM %s\n", tc->name);
+        failures++;
+    }
+    CHECK(aes_gcm_decrypt(&ctx, iv, iv_len, aad, aad_len, buffer, buffer, len, tag) == AES_SUCCESS); // in place
+    CHECK(memcmp(buffer, plaintext, len) == 0);
+    aes_clear(&ctx);
+}
+
+static void test_gcm(void)
+{
+    for (size_t i = 0; i < sizeof(GCM_CASES) / sizeof(GCM_CASES[0]); i++)
+        check_gcm_case(&GCM_CASES[i]);
+
+    // Any change to the ciphertext, the tag, the associated data or the IV is detected,
+    // and then nothing is decrypted.
+    aes_context_t ctx;
+    uint8_t       iv[AES_GCM_IV_SIZE];
+    uint8_t       aad[20];
+    uint8_t       plaintext[60];
+    uint8_t       ciphertext[60];
+    uint8_t       output[60];
+    uint8_t       tag[AES_GCM_TAG_SIZE];
+    init_hex(&ctx, GCM_KEY);
+    from_hex(GCM_IV, iv, sizeof(iv));
+    from_hex(GCM_AAD, aad, sizeof(aad));
+    from_hex(GCM_PLAINTEXT, plaintext, sizeof(plaintext));
+    CHECK(aes_gcm_encrypt(&ctx, iv, sizeof(iv), aad, sizeof(aad), plaintext, ciphertext, sizeof(ciphertext), tag) ==
+          AES_SUCCESS);
+
+    memset(output, 0xaa, sizeof(output));
+    ciphertext[59] ^= 0x01;
+    CHECK(aes_gcm_decrypt(&ctx, iv, sizeof(iv), aad, sizeof(aad), ciphertext, output, sizeof(output), tag) ==
+          AES_ERROR_AUTHENTICATION_FAILED);
+    CHECK(output[0] == 0xaa && output[59] == 0xaa); // untouched
+    ciphertext[59] ^= 0x01;
+
+    tag[0] ^= 0x80;
+    CHECK(aes_gcm_decrypt(&ctx, iv, sizeof(iv), aad, sizeof(aad), ciphertext, output, sizeof(output), tag) ==
+          AES_ERROR_AUTHENTICATION_FAILED);
+    tag[0] ^= 0x80;
+
+    aad[0] ^= 0x01;
+    CHECK(aes_gcm_decrypt(&ctx, iv, sizeof(iv), aad, sizeof(aad), ciphertext, output, sizeof(output), tag) ==
+          AES_ERROR_AUTHENTICATION_FAILED);
+    aad[0] ^= 0x01;
+
+    iv[11] ^= 0x01;
+    CHECK(aes_gcm_decrypt(&ctx, iv, sizeof(iv), aad, sizeof(aad), ciphertext, output, sizeof(output), tag) ==
+          AES_ERROR_AUTHENTICATION_FAILED);
+    iv[11] ^= 0x01;
+
+    CHECK(aes_gcm_decrypt(&ctx, iv, sizeof(iv), aad, sizeof(aad), ciphertext, output, sizeof(output), tag) ==
+          AES_SUCCESS);
+    CHECK(memcmp(output, plaintext, sizeof(output)) == 0);
+
+    CHECK(aes_gcm_encrypt(&ctx, iv, 0, NULL, 0, plaintext, ciphertext, 16, tag) == AES_ERROR_INVALID_LENGTH);
+    CHECK(aes_gcm_encrypt(&ctx, iv, sizeof(iv), NULL, 1, plaintext, ciphertext, 16, tag) == AES_ERROR_INVALID_ARGUMENT);
+    CHECK(aes_gcm_encrypt(&ctx, iv, sizeof(iv), NULL, 0, plaintext, ciphertext, 16, NULL) ==
+          AES_ERROR_INVALID_ARGUMENT);
+    aes_clear(&ctx);
+}
+
 int main(void)
 {
     test_key_context();
@@ -305,6 +442,7 @@ int main(void)
     test_cbc();
     test_pkcs7_padding();
     test_ctr();
+    test_gcm();
 
     if (failures > 0)
     {

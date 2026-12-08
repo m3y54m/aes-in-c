@@ -16,18 +16,19 @@
 #include "aes_internal.h"
 #include <string.h>
 
-/**
- * @brief Adds 1 to the last `width` bytes of the counter block, read as a big-endian number.
- * @details The carry stops at the edge of those bytes: they wrap around to zero.
- */
-static void increment_counter(uint8_t counter[AES_BLOCK_SIZE], size_t width)
+void ctr_increment(uint8_t counter[AES_BLOCK_SIZE], size_t width)
 {
+    // Like adding 1 on paper: every byte gets the carry from the byte to its right.
+    // All `width` bytes are visited, even when the carry is already 0, so the time
+    // taken never depends on the counter. That matters for GCM with an IV that is
+    // not 12 bytes long: its counter is derived from the secret hash key H.
+    unsigned carry = 1;
     for (size_t i = 0; i < width; i++)
     {
-        uint8_t* byte = &counter[AES_BLOCK_SIZE - 1 - i];
-        (*byte)++;
-        if (*byte != 0)
-            break; // no carry into the next byte
+        uint8_t*       byte = &counter[AES_BLOCK_SIZE - 1 - i];
+        const unsigned sum  = *byte + carry;
+        *byte               = (uint8_t)sum;
+        carry               = sum >> 8;
     }
 }
 
@@ -38,7 +39,7 @@ void ctr_xor_keystream(const aes_context_t* ctx, uint8_t counter[AES_BLOCK_SIZE]
     for (size_t offset = 0; offset < length; offset += AES_BLOCK_SIZE)
     {
         (void)aes_encrypt_block(ctx, counter, keystream); // the caller checked the context
-        increment_counter(counter, counter_width);
+        ctr_increment(counter, counter_width);
 
         const size_t remaining = length - offset;
         const size_t n         = remaining < AES_BLOCK_SIZE ? remaining : AES_BLOCK_SIZE; // the last block may be short

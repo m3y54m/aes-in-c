@@ -13,7 +13,7 @@ The next chapters build the classic modes one by one. Each one fixes a weakness 
 | 12 | **ECB** | The obvious approach: encrypt every block on its own. Leaks patterns. |
 | [13](13-cbc-and-padding.md) | **CBC** | Chains the blocks together so equal blocks look different. Needs padding. |
 | [14](14-ctr.md) | **CTR** | Turns AES into a stream cipher: no padding, blocks independent again, but safely. |
-| 15 | **GCM** | Adds a tag that detects any change to the ciphertext. This is what you should use. |
+| [15](15-gcm.md) | **GCM** | Adds a tag that detects any change to the ciphertext. This is what you should use. |
 
 ## Expanding the key once: the key context
 

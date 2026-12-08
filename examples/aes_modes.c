@@ -8,6 +8,7 @@
  *   aes_modes ecb    equal plaintext blocks give equal ciphertext blocks
  *   aes_modes cbc    CBC hides equal blocks, PKCS#7 padding, and what one changed bit does
  *   aes_modes ctr    no padding, why a nonce must never repeat, and flipping bits
+ *   aes_modes gcm    the tag catches every change to the message or its header
  *
  * Run without arguments to see every demonstration.
  */
@@ -160,6 +161,49 @@ static int demo_ctr(const aes_context_t* ctx)
     return 0;
 }
 
+/** @brief Tries to decrypt a GCM message and prints what happened. */
+static void try_gcm_decrypt(const aes_context_t* ctx, const char* label, const uint8_t* iv, const uint8_t* aad,
+                            size_t aad_length, const uint8_t* ciphertext, size_t length, const uint8_t* tag)
+{
+    uint8_t     plaintext[64] = {0};
+    aes_error_t err = aes_gcm_decrypt(ctx, iv, AES_GCM_IV_SIZE, aad, aad_length, ciphertext, plaintext, length, tag);
+    if (err == AES_SUCCESS)
+        printf("  %-16s\"%.*s\"\n", label, (int)length, (const char*)plaintext);
+    else
+        printf("  %-16s%s\n", label, aes_error_to_string(err));
+}
+
+static int demo_gcm(const aes_context_t* ctx)
+{
+    const uint8_t iv[AES_GCM_IV_SIZE] = {0xca, 0xfe, 0xba, 0xbe, 0xfa, 0xce, 0xdb, 0xad, 0xde, 0xca, 0xf8, 0x88};
+    uint8_t       aad[]               = "invoice #42"; // sent in the clear, but protected by the tag
+    const size_t  aad_length          = sizeof(aad) - 1;
+    const char*   payment             = "Pay to: Bob HallAmount:  $100.00";
+    uint8_t       ciphertext[32];
+    uint8_t       tag[AES_GCM_TAG_SIZE];
+
+    printf("GCM: CTR encryption plus a tag that detects any change (chapter 15)\n");
+    if (aes_gcm_encrypt(ctx, iv, sizeof(iv), aad, aad_length, (const uint8_t*)payment, ciphertext, 32, tag) !=
+        AES_SUCCESS)
+        return 1;
+    print_hex("IV:", iv, sizeof(iv));
+    printf("  %-16s\"%s\" (associated data, not encrypted)\n", "header:", (const char*)aad);
+    print_text_blocks("plaintext:", (const uint8_t*)payment, 32);
+    print_hex("ciphertext:", ciphertext, 32);
+    print_hex("tag:", tag, sizeof(tag));
+    printf("\n");
+
+    printf("Decrypting what arrives:\n");
+    try_gcm_decrypt(ctx, "unchanged:", iv, aad, aad_length, ciphertext, 32, tag);
+    ciphertext[26] ^= 0x08; // the $100 -> $900 attack from chapters 13 and 14
+    try_gcm_decrypt(ctx, "$100 -> $900:", iv, aad, aad_length, ciphertext, 32, tag);
+    ciphertext[26] ^= 0x08;
+    aad[10] = '3'; // "invoice #43"
+    try_gcm_decrypt(ctx, "other header:", iv, aad, aad_length, ciphertext, 32, tag);
+    printf("  -> a changed message is rejected before anything is decrypted\n\n");
+    return 0;
+}
+
 struct demo
 {
     const char* name;
@@ -170,6 +214,7 @@ static const struct demo DEMOS[] = {
     {"ecb", demo_ecb},
     {"cbc", demo_cbc},
     {"ctr", demo_ctr},
+    {"gcm", demo_gcm},
 };
 
 int main(int argc, char* argv[])

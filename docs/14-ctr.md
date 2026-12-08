@@ -75,7 +75,7 @@ The attacker never touched the key. Knowing one plaintext was enough.
 How to keep nonces unique:
 
 - **A message counter** (1, 2, 3, ...) is the simplest: it never repeats as long as the sender never forgets where it was, even after a crash or when restoring a backup.
-- **A random nonce** needs no state, but random values can collide. With 8 random bytes, a repeat becomes likely after about 2³² messages (the "birthday paradox"), which is why GCM (chapter 15) uses 12-byte nonces.
+- **A random nonce** needs no state, but random values can collide. With 8 random bytes, a repeat becomes likely after about 2³² messages (the "birthday paradox"), which is why GCM ([chapter 15](15-gcm.md)) uses 12-byte nonces.
 
 ## Flipping bits, invisibly
 
@@ -90,17 +90,17 @@ sent:             Pay to: Bob Hall | Amount:  $100.00
 received:         Pay to: Bob Hall | Amount:  $900.00
 ```
 
-The decrypted message looks perfectly normal. **Encryption hides the content; it does not protect it from being changed.** Chapter 15 adds the missing check.
+The decrypted message looks perfectly normal. **Encryption hides the content; it does not protect it from being changed.** [Chapter 15](15-gcm.md) adds the missing check.
 
 ## In the code
 
-[src/mode_ctr.c](../src/mode_ctr.c) is short. The work happens in `ctr_xor_keystream()`, which GCM reuses in chapter 15:
+[src/mode_ctr.c](../src/mode_ctr.c) is short. The work happens in `ctr_xor_keystream()`, which GCM reuses in [chapter 15](15-gcm.md):
 
 ```c
 for (size_t offset = 0; offset < length; offset += AES_BLOCK_SIZE)
 {
     (void)aes_encrypt_block(ctx, counter, keystream);
-    increment_counter(counter, counter_width);
+    ctr_increment(counter, counter_width);
 
     const size_t remaining = length - offset;
     const size_t n         = remaining < AES_BLOCK_SIZE ? remaining : AES_BLOCK_SIZE; // the last block may be short
@@ -109,7 +109,7 @@ for (size_t offset = 0; offset < length; offset += AES_BLOCK_SIZE)
 }
 ```
 
-`increment_counter()` adds 1 to the last `counter_width` bytes of the counter block, read as a big-endian number: 16 bytes for CTR, 4 for GCM. The public function
+`ctr_increment()` adds 1 to the last `counter_width` bytes of the counter block, read as a big-endian number: 16 bytes for CTR, 4 for GCM. The public function
 
 ```c
 aes_error_t aes_ctr_crypt(const aes_context_t* ctx, const uint8_t initial_counter[16],
@@ -135,4 +135,4 @@ encrypts and decrypts: call it twice with the same counter block and you get the
 
 ---
 
-[⬅ Chapter 13: CBC and padding](13-cbc-and-padding.md) | Next: [Chapter 17: Using AES safely ➡](17-using-aes-safely.md)
+[⬅ Chapter 13: CBC and padding](13-cbc-and-padding.md) | Next: [Chapter 15: GCM ➡](15-gcm.md)

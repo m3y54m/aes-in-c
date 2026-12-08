@@ -5,7 +5,8 @@
 | Term | Meaning | Chapter |
 |------|---------|---------|
 | **AddRoundKey** | XOR of the state with the current round key. The only step that uses the key. | [8](08-addroundkey.md) |
-| **AEAD** | Authenticated Encryption with Associated Data: encryption plus a tag that detects tampering (e.g. AES-GCM). | [17](17-using-aes-safely.md) |
+| **AEAD** | Authenticated Encryption with Associated Data: encryption plus a tag that detects tampering (e.g. AES-GCM). | [15](15-gcm.md) |
+| **Associated data** | Data that an AEAD mode authenticates but does not encrypt, such as a header. | [15](15-gcm.md) |
 | **Affine transformation** | A linear transformation followed by adding a constant. The second half of the S-box construction. | [5](05-subbytes.md) |
 | **Avalanche effect** | Changing one input bit changes about half of the output bits. | [1](01-cryptography-basics.md) |
 | **Block** | The fixed-size unit a block cipher works on. 128 bits (16 bytes) for AES. | [1](01-cryptography-basics.md) |
@@ -20,7 +21,10 @@
 | **ECB** | Electronic Codebook mode: every block encrypted on its own. Leaks repeated blocks; never use it for real data. | [12](12-modes-and-ecb.md) |
 | **Expanded key / key schedule** | All round keys concatenated: 176, 208 or 240 bytes. | [9](09-key-expansion.md) |
 | **FIPS-197** | The official AES standard published by NIST. | [2](02-aes-at-a-glance.md) |
+| **GCM** | Galois/Counter Mode: CTR encryption plus a GHASH tag. The AES mode to use. | [15](15-gcm.md) |
+| **GF(2¹²⁸)** | The field of 128-bit polynomials modulo `x¹²⁸+x⁷+x²+x+1`, used by GHASH (with reflected bit order). | [15](15-gcm.md) |
 | **GF(2⁸)** | The finite field with 256 elements used by AES. Addition is XOR, multiplication is polynomial multiplication modulo `x⁸+x⁴+x³+x+1`. | [4](04-finite-field-math.md) |
+| **GHASH** | GCM's hash: XOR in each block and multiply by the hash key H in GF(2¹²⁸). | [15](15-gcm.md) |
 | **IV / nonce** | A value that must be unique (and for some modes unpredictable) for every encryption with the same key. | [13](13-cbc-and-padding.md), [14](14-ctr.md) |
 | **Keystream** | Pseudo-random bytes that a stream cipher (or CTR mode) XORs with the message. | [14](14-ctr.md) |
 | **Key context** | An expanded key kept in memory so many blocks can be encrypted without repeating the key expansion. | [12](12-modes-and-ecb.md) |
@@ -43,6 +47,7 @@
 | **State** | The 4×4 byte grid that AES transforms, filled column by column. | [3](03-bytes-and-the-state.md) |
 | **SubBytes** | Replaces each state byte with its S-box value. | [5](05-subbytes.md) |
 | **SubWord** | Applies the S-box to each byte of a 4-byte word. Used in the key expansion. | [9](09-key-expansion.md) |
+| **Tag** | A short value sent with a message that proves it was not changed; checked before decrypting. | [15](15-gcm.md) |
 | **Word** | 4 bytes (32 bits); one column of the state. | [3](03-bytes-and-the-state.md) |
 | **xtime** | Multiplication by `{02}` in GF(2⁸): shift left, then XOR `0x1b` if the top bit was set. | [4](04-finite-field-math.md) |
 | **XOR (⊕)** | Exclusive or. Addition in GF(2⁸). | [3](03-bytes-and-the-state.md) |

@@ -1252,6 +1252,78 @@ def ctr_counter_block():
     svg.save("ctr-counter-block.svg")
 
 
+@diagram
+def mode_gcm():
+    """Chapter 15: GCM is CTR encryption plus GHASH, a chain of multiplications by H."""
+    svg = Svg(950, 500)
+    svg.text(475, 24, "GCM: CTR encryption (top) and the GHASH tag (bottom)", size=15, weight="bold")
+    c0, c1, c2, cl, ct = 130, 360, 580, 770, 885
+    gy, ty = 372, 430  # y of the GHASH chain and of the final XOR
+
+    def mul_h(x, y):
+        svg.rect(x, y - 16, 48, 32, STEP_FILL, STEP_STROKE, rx=8)
+        svg.text(x + 24, y, "• H", size=13, weight="bold")
+
+    # Counter blocks and AES
+    for cx, label in [(c0, "J0"), (c1, "J0 + 1"), (c2, "J0 + 2")]:
+        svg.rect(cx - 50, 46, 100, 36, NEUTRAL_FILL, FAINT)
+        svg.text(cx, 64, label, size=14, mono=True)
+        svg.line(cx, 82, cx, 106, arrow=True)
+        aes_box(svg, cx, 108)
+    svg.text(c0 + 8, 170, "kept for the tag", size=11, anchor="start", fill=MUTED)
+
+    # CTR encryption of two blocks
+    for i, cx in enumerate([c1, c2]):
+        svg.line(cx, 148, cx, 196, arrow=True)
+        svg.xor(cx, 210)
+        svg.rect(cx - 112, 192, 52, 36, COLS[i][0], COLS[i][1], rx=6)
+        svg.text(cx - 86, 210, f"P{i + 1}", size=14, weight="bold")
+        svg.line(cx - 60, 210, cx - 13, 210, arrow=True)
+        svg.line(cx, 221, cx, 244, arrow=True)
+        svg.rect(cx - 50, 246, 100, 36, DARK_FILL, MUTED)
+        svg.text(cx, 264, f"C{i + 1}", size=14, weight="bold")
+        svg.line(cx, 282, cx, gy - 13, arrow=True)
+
+    # GHASH: A, C1, C2 and the lengths, each XORed in and multiplied by H
+    svg.rect(180, 318, 670, 84, "none", STEP_STROKE, rx=10, dash="6 4")
+    svg.text(196, 334, "GHASH", size=12, anchor="start", weight="bold", fill=STEP_STROKE)
+    svg.rect(200, gy - 18, 60, 36, COLS[3][0], COLS[3][1], rx=6)
+    svg.text(230, gy, "A", size=14, weight="bold")
+    mul_h(272, gy)
+    svg.line(260, gy, 270, gy, arrow=True)
+    svg.line(320, gy, c1 - 13, gy, arrow=True)
+    svg.xor(c1, gy)
+    mul_h(c1 + 30, gy)
+    svg.line(c1 + 11, gy, c1 + 28, gy, arrow=True)
+    svg.line(c1 + 78, gy, c2 - 13, gy, arrow=True)
+    svg.xor(c2, gy)
+    mul_h(c2 + 30, gy)
+    svg.line(c2 + 11, gy, c2 + 28, gy, arrow=True)
+    svg.line(c2 + 78, gy, cl - 13, gy, arrow=True)
+    svg.rect(cl - 75, 246, 150, 36, NEUTRAL_FILL, FAINT)
+    svg.text(cl, 264, "len(A) ‖ len(C)", size=12, mono=True)
+    svg.line(cl, 282, cl, gy - 13, arrow=True)
+    svg.xor(cl, gy)
+    mul_h(cl + 22, gy)
+    svg.line(cl + 11, gy, cl + 20, gy, arrow=True)
+
+    # Tag = GHASH XOR AES(K, J0)
+    svg.path(f"M {cl + 70} {gy} H {ct} V {ty - 13}", arrow=True)
+    svg.path(f"M {c0} 148 V {ty} H {ct - 13}", arrow=True)
+    svg.xor(ct, ty)
+    svg.line(ct, ty + 11, ct, ty + 30, arrow=True)
+    svg.rect(ct - 40, ty + 32, 80, 32, HI_FILL, HI_STROKE)
+    svg.text(ct, ty + 48, "tag", size=14, weight="bold")
+    svg.text(
+        420,
+        ty + 48,
+        "H = AES(K, 0): the hash key. • is multiplication in GF(2¹²⁸).",
+        size=12,
+        fill=MUTED,
+    )
+    svg.save("mode-gcm.svg")
+
+
 def padlock_image(width=96, height=64):
     """A simple padlock: one byte per pixel, 0xe0 for the background and 0x30 for the lock."""
     bg, ink = 0xE0, 0x30

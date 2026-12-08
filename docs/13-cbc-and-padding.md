@@ -80,7 +80,7 @@ sent:         Pay to: Bob Hall | Amount:  $100.00
 received:     .M..^.=ki....... | Amount:  $900.00
 ```
 
-The first block is destroyed, but if the receiving program only looks at the amount, the attacker just multiplied the payment by nine without knowing the key. **Encryption alone does not protect the integrity of a message.** Chapter 15 adds the missing piece: a tag that detects any change.
+The first block is destroyed, but if the receiving program only looks at the amount, the attacker just multiplied the payment by nine without knowing the key. **Encryption alone does not protect the integrity of a message.** [Chapter 15](15-gcm.md) adds the missing piece: a tag that detects any change.
 
 ## Padding: messages that don't fill the last block
 
@@ -163,7 +163,7 @@ Here is the core trick, for the last byte of a block C2. The attacker sends a tw
 
 At most 256 queries per byte reveal the whole message. Variants of this attack broke SSL 3.0 (POODLE, 2014), and timing differences in TLS's CBC handling made it work even when error messages were identical (Lucky Thirteen, 2013).
 
-`aes_pkcs7_unpad()` does two things right: it checks **all** 16 bytes of the last block without stopping at the first wrong one (so the time taken doesn't depend on where the padding breaks), and it reports every bad padding with the same error. But that is not a real defence: as long as a modified ciphertext gets decrypted at all, a careless caller can still leak the difference. The real fix is to check that the ciphertext is **authentic before decrypting it**, which is exactly what GCM does (chapter 15).
+`aes_pkcs7_unpad()` does two things right: it checks **all** 16 bytes of the last block without stopping at the first wrong one (so the time taken doesn't depend on where the padding breaks), and it reports every bad padding with the same error. But that is not a real defence: as long as a modified ciphertext gets decrypted at all, a careless caller can still leak the difference. The real fix is to check that the ciphertext is **authentic before decrypting it**, which is exactly what GCM does ([chapter 15](15-gcm.md)).
 
 ## Try it yourself
 

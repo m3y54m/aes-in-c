@@ -121,6 +121,12 @@ void sub_word(uint8_t word[AES_WORD_SIZE]);
  * ========================================================================= */
 
 /**
+ * @brief Adds 1 to the last `width` bytes of a counter block, read as a big-endian number.
+ * @details The carry stops at the edge of those bytes: they wrap around to zero. Runs in constant time.
+ */
+void ctr_increment(uint8_t counter[AES_BLOCK_SIZE], size_t width);
+
+/**
  * @brief XORs `length` bytes of keystream AES(K, counter), AES(K, counter + 1), ... into the input.
  * @param[in,out] counter The first counter block; on return, the next unused one.
  * @param[in] counter_width How many of the last bytes count up: 16 for CTR, 4 for GCM.
