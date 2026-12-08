@@ -1,6 +1,6 @@
 # Learn AES Step by Step
 
-This folder is a small course on the **Advanced Encryption Standard (AES)**. It starts from "what is encryption?" and ends with a complete, working AES implementation in C that you can run, trace and test.
+This folder is a small course on the **Advanced Encryption Standard (AES)**. It starts from "what is encryption?", builds a complete, working AES implementation in C that you can run, trace and test, and then turns it into something closer to what real systems use: modes of operation for whole messages, authenticated encryption and constant-time code.
 
 > [!CAUTION]
 > The code in this repository is for **learning only**. Do not use it to protect real data. [Chapter 17](17-using-aes-safely.md) explains why, and what to use instead.
@@ -12,9 +12,9 @@ Every chapter covers **one idea** and follows the same pattern:
 1. **Why**: the problem this piece of AES solves.
 2. **How**: the idea, with diagrams.
 3. **Intuition**: boxes marked 💡 give an everyday picture (a combination lock, shuffling cards, kneading dough, ...), and small toy examples show the idea with numbers you can follow in your head.
-4. **Worked example**: real numbers taken from the AES standard (FIPS-197), so you can check every byte by hand.
+4. **Worked example**: real numbers taken from the standards (FIPS-197 for AES itself, NIST SP 800-38A and the GCM specification for the modes), so you can check every byte by hand.
 5. **In the code**: the matching C source file. Each AES building block lives in its own small file.
-6. **Try it yourself**: short exercises using the trace program and the tests.
+6. **Try it yourself**: short exercises using the trace program, the modes demo and the tests.
 
 ## Learning path
 
@@ -45,7 +45,7 @@ Every chapter covers **one idea** and follows the same pattern:
 | | [Glossary and references](glossary.md) | All the terms in one place, plus further reading | |
 
 > [!TIP]
-> If you are in a hurry, read chapters 2, 3 and 10 first to see the big picture, then come back for the details. Chapter 4 is the most mathematical one: on a first read you can treat "multiplication in GF(2⁸)" as a black box function and return to it later.
+> If you are in a hurry, read chapters 2, 3 and 10 first to see the big picture, then come back for the details. Chapter 4 is the most mathematical one: on a first read you can treat "multiplication in GF(2⁸)" as a black box function and return to it later. If you only want to know how to use AES correctly, chapters 12 to 15 and 17 stand on their own.
 
 ## What you need
 
@@ -67,7 +67,14 @@ explain how to reproduce them.
 ./build/aes_trace <key-hex> <plaintext-hex>        # your own key and 16-byte block
 ```
 
-**The step tests** in [tests/test_steps.c](../tests/test_steps.c) check every building block against numbers printed in the AES standard. When you change something to experiment, run them to see exactly which step broke:
+**The modes demo** shows what each mode of operation protects against, and what it doesn't: equal blocks under ECB, the `$100` to `$900` attack on CBC and CTR, a reused nonce, and GCM catching every change:
+
+```sh
+./build/aes_modes            # all demonstrations
+./build/aes_modes cbc        # or one of: ecb, cbc, ctr, gcm
+```
+
+**The tests** check every building block against numbers printed in the standards: [tests/test_steps.c](../tests/test_steps.c) each step of AES, [tests/test_modes.c](../tests/test_modes.c) the modes of operation. When you change something to experiment, run them to see exactly what broke:
 
 ```sh
 cmake --build --preset debug && ctest --preset debug    # or: mise run test

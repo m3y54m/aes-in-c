@@ -60,8 +60,18 @@
 ### The standard
 
 - NIST, [FIPS-197: Advanced Encryption Standard (AES)](https://csrc.nist.gov/pubs/fips/197/final). The definitive description. Appendix A has key expansion examples, Appendix B the round-by-round trace that `aes_trace` reproduces, Appendix C the test vectors used in [tests/test_aes.c](../tests/test_aes.c).
-- NIST, [SP 800-38A: Recommendation for Block Cipher Modes of Operation](https://csrc.nist.gov/pubs/sp/800/38/a/final). ECB, CBC, CFB, OFB and CTR, with test vectors.
-- NIST, [SP 800-38D: Galois/Counter Mode (GCM)](https://csrc.nist.gov/pubs/sp/800/38/d/final).
+- NIST, [SP 800-38A: Recommendation for Block Cipher Modes of Operation](https://csrc.nist.gov/pubs/sp/800/38/a/final). ECB, CBC, CFB, OFB and CTR. Appendix F has the test vectors used in [tests/test_modes.c](../tests/test_modes.c).
+- NIST, [SP 800-38A Addendum: Three Variants of Ciphertext Stealing for CBC Mode](https://csrc.nist.gov/pubs/sp/800/38/a/sup/final). CBC without padding.
+- NIST, [SP 800-38D: Galois/Counter Mode (GCM)](https://csrc.nist.gov/pubs/sp/800/38/d/final). GCM and its limits on IVs and message lengths.
+- David McGrew and John Viega, *The Galois/Counter Mode of Operation (GCM)* (2005). The original GCM specification; its test cases are used in [tests/test_modes.c](../tests/test_modes.c).
+- [RFC 5652, section 6.3](https://www.rfc-editor.org/rfc/rfc5652#section-6.3): the PKCS#7 padding scheme. [RFC 8452](https://www.rfc-editor.org/rfc/rfc8452): AES-GCM-SIV.
+
+### Attacks mentioned in the course
+
+- Serge Vaudenay, *Security Flaws Induced by CBC Padding: Applications to SSL, IPSEC, WTLS...* (Eurocrypt 2002). The padding oracle attack ([chapter 13](13-cbc-and-padding.md)).
+- Antoine Joux, [Authentication Failures in NIST version of GCM](https://csrc.nist.gov/csrc/media/projects/block-cipher-techniques/documents/bcm/comments/800-38-series-drafts/gcm/joux_comments.pdf) (2006). Why a repeated GCM nonce reveals the hash key ([chapter 15](15-gcm.md)).
+- Daniel J. Bernstein, [Cache-timing attacks on AES](https://cr.yp.to/antiforgery/cachetiming-20050414.pdf) (2005), and Dag Arne Osvik, Adi Shamir and Eran Tromer, [Cache Attacks and Countermeasures: the Case of AES](https://eprint.iacr.org/2005/271) (2006). Recovering AES keys from table lookups ([chapter 16](16-constant-time.md)).
+- Emilia Käsper and Peter Schwabe, [Faster and Timing-Attack Resistant AES-GCM](https://eprint.iacr.org/2009/129) (2009). Bitsliced AES without tables.
 
 ### Learning more
 

@@ -193,7 +193,7 @@ void aes_expand_key(uint8_t* expanded_key, const uint8_t* key, aes_key_size_t ke
 Only `temp[0]` gets Rcon, because the Rcon word is `[rc, 00, 00, 00]` and XOR with `00` changes nothing.
 
 > [!NOTE]
-> The key expansion only depends on the key, not on the data. Real implementations run it **once per key** and reuse the round keys for every block. This teaching code re-expands the key on every call to `aes_encrypt()` to keep the API simple.
+> The key expansion only depends on the key, not on the data. Real implementations run it **once per key** and reuse the round keys for every block. The one-block functions `aes_encrypt()` and `aes_decrypt()` re-expand the key on every call to keep them simple; [chapter 12](12-modes-and-ecb.md#expanding-the-key-once-the-key-context) adds a key context that expands it once.
 
 ## A surprising property
 

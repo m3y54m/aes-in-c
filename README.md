@@ -5,12 +5,12 @@
 
 [![Animation: the text "Two One Nine Two" is loaded into the AES state, goes through ten rounds of SubBytes, ShiftRows, MixColumns and AddRoundKey, and comes out as ciphertext](docs/images/aes-hero.gif)](docs/README.md)
 
-A small, readable implementation of the **Advanced Encryption Standard (AES)** in C, together with a **step-by-step course** that explains every part of the algorithm, from "what is encryption?" to the finite field math behind the S-box.
+A small, readable implementation of the **Advanced Encryption Standard (AES)** in C, together with a **step-by-step course** that explains every part of the algorithm, from "what is encryption?" to the finite field math behind the S-box, and on to the modes of operation (ECB, CBC, CTR and GCM) and the constant-time code that real systems need.
 
-Every building block of AES lives in its own short source file, has its own chapter, and is tested against the numbers printed in the official standard (FIPS-197). A tracing tool prints the state after every single step, so you can watch AES work.
+Every building block lives in its own short source file, has its own chapter, and is tested against the numbers printed in the official standards (FIPS-197, NIST SP 800-38A and the GCM specification). A tracing tool prints the state after every single step, so you can watch AES work, and a demo program shows what each mode protects against, and what it doesn't.
 
 > [!CAUTION]
-> This code is for **EDUCATION ONLY** and is **NOT SAFE** for protecting real data. It encrypts a single block, has no mode of operation or authentication, and is not hardened against side-channel attacks. See [Chapter 17: Using AES safely](docs/17-using-aes-safely.md) for what to use instead.
+> This code is for **EDUCATION ONLY** and is **NOT SAFE** for protecting real data. It has not been audited, its default build is not hardened against side-channel attacks, and its API makes mistakes such as nonce reuse easy. See [Chapter 17: Using AES safely](docs/17-using-aes-safely.md) for what to use instead.
 
 ## Start learning
 
@@ -29,7 +29,7 @@ the AES building blocks, alongside static diagrams and worked examples.
 
 ## Progress and roadmap
 
-The AES building blocks, in the order the course covers them. Each step has its own source file and chapter.
+Everything the course implements, in the order it covers it. Each step has its own source file, its own chapter, and tests against the official test vectors.
 
 ### Done: the AES block cipher
 
@@ -68,6 +68,7 @@ Then watch AES encrypt a block, step by step:
 ```sh
 ./build/aes_trace                                   # the FIPS-197 Appendix B example
 ./build/aes_trace <key-hex> [<plaintext-hex>]       # your own 128/192/256-bit key and block
+./build/aes_modes [ecb|cbc|ctr|gcm]                 # what each mode of operation protects against
 ```
 
 ```
@@ -98,6 +99,24 @@ aes_decrypt(ciphertext, decrypted, key, AES_KEY_SIZE_128); // back to the plaint
 
 Both functions return `AES_SUCCESS` or an error code; `aes_error_to_string()` turns it into a message.
 
+For messages longer than one block, expand the key once into a context and use a mode of operation. Authenticated encryption with GCM ([chapter 15](docs/15-gcm.md)):
+
+```c
+aes_context_t ctx;
+aes_init(&ctx, key, AES_KEY_SIZE_128);   // expand the key once
+
+uint8_t tag[AES_GCM_TAG_SIZE];
+aes_gcm_encrypt(&ctx, nonce, AES_GCM_IV_SIZE, header, header_length, message, ciphertext, length, tag);
+
+if (aes_gcm_decrypt(&ctx, nonce, AES_GCM_IV_SIZE, header, header_length, ciphertext, message, length, tag)
+    != AES_SUCCESS)
+    puts("rejected: the message was changed");
+
+aes_clear(&ctx);                         // wipe the round keys
+```
+
+ECB, CBC (with PKCS#7 padding) and CTR are there too, for learning: see [include/aes.h](include/aes.h) and chapters [12](docs/12-modes-and-ecb.md) to [14](docs/14-ctr.md).
+
 ## Project structure
 
 The source code is organised so that **each file matches one chapter** of the course:
@@ -108,7 +127,7 @@ The source code is organised so that **each file matches one chapter** of the co
 │   └── images/               SVG diagrams, animated GIFs, the diagram generator and its fonts
 ├── animations/               Manim source for the animated GIFs (Python, managed with uv)
 ├── include/
-│   └── aes.h                 Public API: aes_encrypt(), aes_decrypt(), aes_expand_key()
+│   └── aes.h                 Public API: one block, the key context, and the modes of operation
 ├── src/
 │   ├── aes_internal.h        Declarations of all the building blocks
 │   ├── gf256.c               Ch. 4   Finite field GF(2^8) arithmetic
@@ -117,18 +136,27 @@ The source code is organised so that **each file matches one chapter** of the co
 │   ├── mix_columns.c         Ch. 7   MixColumns
 │   ├── add_round_key.c       Ch. 8   AddRoundKey
 │   ├── key_expansion.c       Ch. 9   Key expansion
-│   └── aes.c                 Ch. 3, 10, 11   State mapping, cipher, inverse cipher, public API
+│   ├── aes.c                 Ch. 3, 10-12   State mapping, cipher, inverse cipher, key context
+│   ├── mode_ecb.c            Ch. 12  ECB mode
+│   ├── mode_cbc.c            Ch. 13  CBC mode
+│   ├── padding.c             Ch. 13  PKCS#7 padding
+│   ├── mode_ctr.c            Ch. 14  CTR mode
+│   ├── mode_gcm.c            Ch. 15  GCM mode and GHASH in GF(2^128)
+│   └── constant_time.c       Ch. 16  S-box and multiplication without tables or secret branches
 ├── examples/
-│   └── aes_trace.c           Prints the state after every step of every round
+│   ├── aes_trace.c           Prints the state after every step of every round
+│   └── aes_modes.c           Demonstrates what each mode of operation protects against
 ├── .github/
 │   ├── workflows/            CI: build and test, sanitizers, docs, static analysis, animations
 │   ├── actions/setup-llvm/   Installs the pinned Clang/LLVM version used by CI
 │   └── scripts/              check_docs.py: finds broken links in the Markdown files
 ├── tests/
 │   ├── test_steps.c          Tests each building block (FIPS-197 Appendices A and B)
-│   └── test_aes.c            Whole-block known-answer tests (FIPS-197 Appendix C)
+│   ├── test_aes.c            Whole-block known-answer tests (FIPS-197 Appendix C)
+│   ├── test_modes.c          Modes of operation (NIST SP 800-38A, GCM specification), padding
+│   └── test_constant_time.c  Constant-time functions against the tables, for every input
 ├── CMakeLists.txt            Build configuration (library, example, tests)
-├── CMakePresets.json         Build configurations: debug, release, sanitize, analyzer
+├── CMakePresets.json         Build configurations: debug, release, sanitize, constant-time, analyzer
 ├── mise.toml                 Development tools, system packages and tasks (see below)
 ├── ruff.toml                 Python lint and format rules
 └── .editorconfig             Indentation and line endings for every editor
@@ -140,7 +168,7 @@ Every push and pull request runs the checks below on GitHub Actions. Open a run 
 
 | Workflow | Job | What it teaches |
 |----------|-----|-----------------|
-| [CI](.github/workflows/ci.yml) | Build and test with Clang 21 (Debug and Release) and GCC | The code is portable standard C and passes the FIPS-197 tests with every compiler, with all warnings treated as errors |
+| [CI](.github/workflows/ci.yml) | Build and test with Clang 21 (Debug, Release and constant-time) and GCC | The code is portable standard C and passes the FIPS-197 and NIST tests with every compiler and with the constant-time S-box, with all warnings treated as errors |
 | | Sanitizers (AddressSanitizer + UndefinedBehaviorSanitizer) | C doesn't check array bounds or overflow at run time; these tools do |
 | | Documentation | No broken links, and the diagrams match the generator script |
 | [Static Analysis](.github/workflows/static-analysis.yml) | clang-format | Consistent formatting, defined in [.clang-format](.clang-format) |
@@ -167,6 +195,7 @@ mise tasks               # list everything you can run
 | `mise run test` | Build the debug configuration in `build/` and run the tests |
 | `mise run trace [KEY_HEX [PLAINTEXT_HEX]]` | Encrypt one block and print every step |
 | `mise run release` / `mise run sanitize` | Build and test with optimisations / with ASan and UBSan |
+| `mise run constant-time` | Build and test with the constant-time S-box of chapter 16 |
 | `mise run format` | Format the C and Python sources in place |
 | `mise run lint` | clang-format check, clang-tidy and Ruff |
 | `mise run analyze` | Clang Static Analyzer, with an HTML report in `build-analyzer/report` |

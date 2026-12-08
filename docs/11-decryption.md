@@ -78,7 +78,7 @@ static void inv_cipher(aes_state_t* state, const uint8_t* expanded_key, size_t n
 }
 ```
 
-`aes_decrypt()` is the same wrapper as `aes_encrypt()` (both go through `process_block()`), just calling `inv_cipher()` instead of `cipher()`.
+`aes_decrypt()` is the same wrapper as `aes_encrypt()`, just calling `inv_cipher()` (through `aes_decrypt_block()`) instead of `cipher()`.
 
 ## The equivalent inverse cipher (optional)
 

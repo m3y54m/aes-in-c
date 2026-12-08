@@ -48,14 +48,16 @@ static void cipher(aes_state_t* state, const uint8_t* expanded_key, size_t num_r
 }
 ```
 
-The public function `aes_encrypt()` ([include/aes.h](../include/aes.h)) wraps it. Through the shared helper `process_block()` it:
+The public function `aes_encrypt()` ([include/aes.h](../include/aes.h)) wraps it. It:
 
 1. checks the arguments and looks up Nr for the key size (`aes_num_rounds()`),
-2. expands the key into a 240-byte buffer on the stack (big enough for AES-256),
+2. expands the key into a 240-byte buffer on the stack, big enough for AES-256 (`aes_init()`),
 3. loads the 16 input bytes into the state, column by column,
 4. runs `cipher()`,
 5. stores the state into the 16 output bytes,
-6. overwrites the expanded key and state with zeros so no key material stays in memory.
+6. overwrites the expanded key and state with zeros so no key material stays in memory (`aes_clear()`).
+
+Steps 3 to 5 are `aes_encrypt_block()`. [Chapter 12](12-modes-and-ecb.md) splits the work this way so the key can be expanded once and reused for many blocks.
 
 ```c
 uint8_t key[16]       = {0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6,

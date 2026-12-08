@@ -11,6 +11,9 @@
  *   - the ECB, CBC, CTR and GCM modes of operation, and PKCS#7 padding
  *     (docs/12-modes-and-ecb.md to docs/15-gcm.md).
  *
+ * Built with the CMake option AES_CONSTANT_TIME, the cipher computes the S-box
+ * instead of looking it up (docs/16-constant-time.md).
+ *
  * The implementation is designed for clarity and correctness, NOT for
  * production use; see docs/17-using-aes-safely.md.
  */

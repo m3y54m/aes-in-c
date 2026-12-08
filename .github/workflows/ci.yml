@@ -99,6 +99,15 @@ jobs:
             echo "\"Two One Nine Two\" -> $(./build/aes_trace "$KEY" "$(printf 'Two One Nine Two' | xxd -p)" | grep Ciphertext)"
             echo "\"Two One Nine Twn\" -> $(./build/aes_trace "$KEY" "$(printf 'Two One Nine Twn' | xxd -p)" | grep Ciphertext)"
             echo '```'
+            echo
+            echo "## Modes of operation"
+            echo
+            echo "The output of \`aes_modes\`: what ECB, CBC, CTR and GCM protect against, and what they don't."
+            echo "See [chapters 12 to 15](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs/12-modes-and-ecb.md)."
+            echo
+            echo '```text'
+            ./build/aes_modes
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
   sanitizers:
